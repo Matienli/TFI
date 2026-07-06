@@ -1,0 +1,53 @@
+<ion-app>
+    <!-- Menú lateral -->
+    <ion-menu contentId="main-content">
+        <ion-header>
+            <ion-toolbar color="primary">
+                <ion-title>Menú</ion-title>
+            </ion-toolbar>
+        </ion-header>
+
+        <ion-content>
+            <ion-menu-toggle>
+                <ion-list>
+                    <ion-item routerLink="/inicio" routerDirection="root" routerLinkActive="selected">
+                        <ion-icon name="home-outline" slot="start"></ion-icon>
+                        <ion-label>Inicio</ion-label>
+                    </ion-item>
+
+                    <ion-item routerLink="/perfil">
+                        <ion-icon name="person-outline" slot="start"></ion-icon>
+                        <ion-label>Perfil</ion-label>
+                    </ion-item>
+
+                    <ion-item routerLink="/configuracion">
+                        <ion-icon name="settings-outline" slot="start"></ion-icon>
+                        <ion-label>Configuración</ion-label>
+                    </ion-item>
+
+                    <ion-item routerLink="/juegos">
+                        <ion-icon name="game-controller-outline" slot="start"></ion-icon>
+                        <ion-label>Juegos</ion-label>
+                    </ion-item>
+
+                    <ion-item routerLink="/encuesta-satisfaccion">
+                        <ion-icon name="newspaper-outline" slot="start"></ion-icon>
+                        <ion-label>Encuesta de satisfacción</ion-label>
+                    </ion-item>
+
+                    @if (logged$ | async) {
+                    <ion-item (click)="logout()">
+                        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+                        <ion-label>Cerrar sesión</ion-label>
+                    </ion-item>
+                    }
+                </ion-list>
+            </ion-menu-toggle>
+        </ion-content>
+    </ion-menu>
+
+    <!-- Contenido principal -->
+    <div class="ion-page" id="main-content">
+        <ion-router-outlet></ion-router-outlet>
+    </div>
+</ion-app>

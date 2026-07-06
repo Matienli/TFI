@@ -1,0 +1,75 @@
+<div class="chat-container">
+
+  <!-- HEADER -->
+  <div class="chat-header">
+    <button class="btn-volver" (click)="volver()">
+      <i class="fa-solid fa-angle-left"></i>
+    </button>
+    <div class="header-info">
+      <span class="header-titulo">Mesa {{ mesaNumero }}</span>
+      <span class="header-subtitulo">Consultas</span>
+    </div>
+    <div class="header-avatar">
+      <i class="fa-solid fa-comments"></i>
+    </div>
+  </div>
+
+  <!-- MENSAJES -->
+  <div class="mensajes-container" #scrollContainer>
+
+    <div *ngIf="cargando()" class="cargando">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando() && mensajes().length === 0" class="sin-mensajes">
+      <i class="fa-regular fa-comment-dots"></i>
+      <p>No hay mensajes aún.<br>¡Iniciá la conversación!</p>
+    </div>
+
+    <div
+      *ngFor="let mensaje of mensajes()"
+      class="mensaje-wrapper"
+      [class.propio]="esMiMensaje(mensaje)"
+      [class.ajeno]="!esMiMensaje(mensaje)"
+    >
+      <!-- Nombre del remitente (solo en mensajes ajenos) -->
+      <span class="remitente-nombre" *ngIf="!esMiMensaje(mensaje)">
+        {{ mensaje.remitente_nombre }}
+        <small class="remitente-rol">({{ mensaje.remitente_perfil }})</small>
+      </span>
+
+      <div
+        class="burbuja"
+        [class.burbuja-propia]="esMiMensaje(mensaje)"
+        [class.burbuja-ajena]="!esMiMensaje(mensaje)"
+        [class.burbuja-empleado]="!esMiMensaje(mensaje) && esEmpleado(mensaje.remitente_perfil)"
+      >
+        {{ mensaje.contenido }}
+      </div>
+
+      <span class="hora">
+        {{ mensaje.created_at | date: 'HH:mm' }} hs
+      </span>
+    </div>
+
+  </div>
+
+  <!-- INPUT -->
+  <div class="chat-input">
+    <input
+      type="text"
+      class="input-mensaje"
+      placeholder="Escribí tu mensaje..."
+      [(ngModel)]="nuevoMensaje"
+      (keyup.enter)="enviarMensaje()"
+    />
+    <button
+      class="btn-enviar"
+      (click)="enviarMensaje()"
+      [disabled]="!nuevoMensaje.trim()"
+    >
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+
+</div>

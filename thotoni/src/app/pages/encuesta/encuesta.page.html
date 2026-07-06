@@ -1,0 +1,186 @@
+<div class="encuesta-container">
+
+  <!-- HEADER -->
+  <div class="encuesta-header">
+    <button class="btn-volver" (click)="volver()">
+      <i class="fa-solid fa-angle-left"></i>
+    </button>
+    <div class="header-info">
+      <span class="header-titulo">Encuesta</span>
+      <span class="header-subtitulo">Tu opinión es importante</span>
+    </div>
+    <img src="assets/icon-only.png" alt="Logo" class="header-logo" />
+  </div>
+
+  <!-- CARGANDO -->
+  <div *ngIf="cargando()" class="estado-container">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Cargando...</p>
+  </div>
+
+  <!-- YA RESPONDIÓ -->
+  <div *ngIf="!cargando() && yaRespondio() && !enviado()" class="estado-container">
+    <i class="fa-solid fa-circle-check icono-exito"></i>
+    <h2>¡Ya respondiste la encuesta!</h2>
+    <p>Solo podés completar una encuesta por estadía.<br>¡Gracias por tu opinión!</p>
+    <button class="btn-accion" (click)="volver()">Volver</button>
+  </div>
+
+  <!-- ENVIADO -->
+  <div *ngIf="enviado()" class="estado-container">
+    <i class="fa-solid fa-circle-check icono-exito"></i>
+    <h2>¡Gracias por tu opinión!</h2>
+    <p>Tu encuesta fue enviada correctamente.</p>
+    <button class="btn-accion" (click)="volver()">Volver</button>
+  </div>
+
+  <!-- FORMULARIO POR PASOS -->
+  <div *ngIf="!cargando() && !yaRespondio() && !enviado()" class="formulario">
+
+    <!-- BARRA DE PROGRESO -->
+    <div class="progreso-container">
+      <div class="progreso-texto">
+        Pregunta {{ pasoActual() + 1 }} de {{ totalPasos }}
+      </div>
+      <div class="progreso-barra-fondo">
+        <div class="progreso-barra" [style.width.%]="progreso"></div>
+      </div>
+    </div>
+
+    <!-- PASO 1: CALIDAD DE LA COMIDA -->
+    <div class="paso" *ngIf="pasoActual() === 0">
+      <div class="pregunta-card">
+        <p class="pregunta-label">¿Cómo calificás la calidad de la comida?</p>
+        <div class="slider-valor">{{ calidad_comida }}</div>
+        <input type="range" min="1" max="5" step="1" [(ngModel)]="calidad_comida" class="slider" />
+        <div class="slider-labels">
+          <span>Muy mala</span>
+          <span>Excelente</span>
+        </div>
+        <div class="slider-emojis">
+          <span [class.activo]="calidad_comida === 1">😣</span>
+          <span [class.activo]="calidad_comida === 2">😕</span>
+          <span [class.activo]="calidad_comida === 3">😐</span>
+          <span [class.activo]="calidad_comida === 4">😊</span>
+          <span [class.activo]="calidad_comida === 5">🤩</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 2: ESTÉTICA -->
+    <div class="paso" *ngIf="pasoActual() === 1">
+      <div class="pregunta-card">
+        <p class="pregunta-label">¿Cómo calificás la estética del establecimiento?</p>
+        <div class="chips-container">
+          <button
+            *ngFor="let op of opcionesEstetica"
+            class="chip"
+            [class.chip-activo]="estetica === op"
+            (click)="estetica = op"
+          >{{ op }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 3: ATENCIÓN MOZOS -->
+    <div class="paso" *ngIf="pasoActual() === 2">
+      <div class="pregunta-card">
+        <p class="pregunta-label">¿Tuviste una buena atención de los mozos?</p>
+        <div class="opciones-sino">
+          <button class="btn-sino" [class.activo-si]="atencion_mozos === true" (click)="seleccionarAtencion(true)">
+            <i class="fa-solid fa-thumbs-up"></i> Sí
+          </button>
+          <button class="btn-sino" [class.activo-no]="atencion_mozos === false" (click)="seleccionarAtencion(false)">
+            <i class="fa-solid fa-thumbs-down"></i> No
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 4: TIEMPO DE ESPERA -->
+    <div class="paso" *ngIf="pasoActual() === 3">
+      <div class="pregunta-card">
+        <p class="pregunta-label">¿Cómo calificás el tiempo de espera?</p>
+        <div class="chips-container">
+          <button
+            *ngFor="let op of opcionesTiempo"
+            class="chip"
+            [class.chip-activo]="tiempo_espera === op"
+            (click)="tiempo_espera = op"
+          >{{ op }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 5: FUNCIONAMIENTO APP -->
+    <div class="paso" *ngIf="pasoActual() === 4">
+      <div class="pregunta-card">
+        <p class="pregunta-label">¿Cómo calificás el funcionamiento de la aplicación?</p>
+        <div class="emojis-container">
+          <button
+            *ngFor="let op of opcionesFuncionamiento"
+            class="emoji-btn"
+            [class.emoji-activo]="funcionamiento_app === op.valor"
+            (click)="seleccionarFuncionamiento(op.valor)"
+          >
+            <span class="emoji">{{ op.emoji }}</span>
+            <span class="emoji-label">{{ op.label }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 6: PRECIOS -->
+    <div class="paso" *ngIf="pasoActual() === 5">
+      <div class="pregunta-card">
+        <p class="pregunta-label">¿Cómo calificás los precios de los productos?</p>
+        <div class="chips-container">
+          <button
+            *ngFor="let op of opcionesPrecios"
+            class="chip"
+            [class.chip-activo]="precios === op"
+            (click)="precios = op"
+          >{{ op }}</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ERROR -->
+    <div class="mensaje-error" *ngIf="mensajeError()">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {{ mensajeError() }}
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <div class="navegacion">
+      <button class="btn-anterior" (click)="anterior()" [disabled]="pasoActual() === 0">
+        <i class="fa-solid fa-arrow-left"></i>
+        Anterior
+      </button>
+
+      <button
+        *ngIf="!esUltimoPaso"
+        class="btn-siguiente"
+        (click)="siguiente()"
+      >
+        Siguiente
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+
+      <button
+        *ngIf="esUltimoPaso"
+        class="btn-enviar"
+        (click)="enviar()"
+        [disabled]="enviando()"
+      >
+        <ion-spinner *ngIf="enviando()" name="crescent"></ion-spinner>
+        <span *ngIf="!enviando()">
+          <i class="fa-solid fa-paper-plane"></i>
+          Enviar
+        </span>
+      </button>
+    </div>
+
+  </div>
+
+</div>

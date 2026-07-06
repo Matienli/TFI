@@ -1,0 +1,163 @@
+<ion-content [fullscreen]="true">
+    <div class="register-container">
+        <div class="bg-image"></div>
+
+        <div class="register-header">
+            <ion-button fill="clear" class="btn-back" routerLink="/inicio">
+                <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <h1 class="register-title">Alta de Empleado</h1>
+            <div style="width: 44px"></div>
+        </div>
+
+        <div class="form-block">
+            <form [formGroup]="formulario">
+                <p class="input-label">Nombre</p>
+                <ion-item
+                    [class.ion-invalid]="nombre?.touched && nombre?.invalid"
+                    [class.ion-valid]="nombre?.touched && nombre?.valid"
+                >
+                    <ion-icon name="person-outline" slot="start"></ion-icon>
+                    <ion-input formControlName="nombre" type="text" placeholder="Juan" autocomplete="off"></ion-input>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorNombre">{{ errorNombre }}</p>
+
+                <p class="input-label">Apellido</p>
+                <ion-item
+                    [class.ion-invalid]="apellido?.touched && apellido?.invalid"
+                    [class.ion-valid]="apellido?.touched && apellido?.valid"
+                >
+                    <ion-icon name="person-outline" slot="start"></ion-icon>
+                    <ion-input
+                        formControlName="apellido"
+                        type="text"
+                        placeholder="Gomez"
+                        autocomplete="off"
+                    ></ion-input>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorApellido">{{ errorApellido }}</p>
+
+                <p class="input-label">D.N.I.</p>
+                <ion-item
+                    [class.ion-invalid]="dni?.touched && dni?.invalid"
+                    [class.ion-valid]="dni?.touched && dni?.valid"
+                >
+                    <ion-icon name="card-outline" slot="start"></ion-icon>
+                    <ion-input
+                        formControlName="dni"
+                        type="tel"
+                        inputmode="numeric"
+                        maxlength="8"
+                        placeholder="12345678"
+                    ></ion-input>
+                    <ion-button fill="clear" class="btn-scan" slot="end" (click)="scanDNI()">
+                        <ion-icon name="camera-outline"></ion-icon>
+                    </ion-button>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorDni">{{ errorDni }}</p>
+
+                <p class="input-label">C.U.I.L.</p>
+                <ion-item
+                    [class.ion-invalid]="cuil?.touched && cuil?.invalid"
+                    [class.ion-valid]="cuil?.touched && cuil?.valid"
+                >
+                    <ion-icon name="finger-print-outline" slot="start"></ion-icon>
+                    <ion-input
+                        formControlName="cuil"
+                        type="tel"
+                        inputmode="numeric"
+                        maxlength="11"
+                        placeholder="20123456780"
+                    ></ion-input>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorCuil">{{ errorCuil }}</p>
+
+                <p class="input-label">Correo electrónico</p>
+                <ion-item
+                    [class.ion-invalid]="email?.touched && email?.invalid"
+                    [class.ion-valid]="email?.touched && email?.valid"
+                >
+                    <ion-icon name="mail-outline" slot="start"></ion-icon>
+                    <ion-input
+                        formControlName="email"
+                        type="email"
+                        placeholder="juangomez@gmail.com"
+                        autocomplete="off"
+                    ></ion-input>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorEmail">{{ errorEmail }}</p>
+
+                <p class="input-label">Contraseña</p>
+                <ion-item
+                    [class.ion-invalid]="password?.touched && password?.invalid"
+                    [class.ion-valid]="password?.touched && password?.valid"
+                >
+                    <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+                    <ion-input
+                        formControlName="password"
+                        [type]="mostrarPassword ? 'text' : 'password'"
+                        placeholder="Ingresá la contraseña"
+                        autocomplete="off"
+                    >
+                        <ion-input-password-toggle
+                            show-icon="eye-off"
+                            hide-icon="eye"
+                            color="light"
+                            slot="end"
+                        ></ion-input-password-toggle>
+                    </ion-input>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorPassword">{{ errorPassword }}</p>
+
+                <p class="input-label">Perfil</p>
+                <ion-item
+                    [class.ion-invalid]="perfil?.touched && perfil?.invalid"
+                    [class.ion-valid]="perfil?.touched && perfil?.valid"
+                >
+                    <ion-icon name="briefcase-outline" slot="start"></ion-icon>
+                    <ion-select
+                        formControlName="perfil"
+                        placeholder="Seleccioná un perfil"
+                        cancelText="Cancelar"
+                        okText="Confirmar"
+                    >
+                        <ion-select-option value="supervisor">Supervisor</ion-select-option>
+                        <ion-select-option value="metre">Metre</ion-select-option>
+                        <ion-select-option value="mozo">Mozo</ion-select-option>
+                        <ion-select-option value="cocinero">Cocinero</ion-select-option>
+                        <ion-select-option value="cantinero">Cantinero</ion-select-option>
+                    </ion-select>
+                </ion-item>
+                <p class="error-msg" *ngIf="errorPerfil">{{ errorPerfil }}</p>
+
+                <ion-button expand="full" class="btn-selfie" (click)="takeSelfie()">
+                    <ion-icon name="camera-outline" slot="start"></ion-icon>
+                    {{ image ? 'Volver a tomar foto' : 'Tomar foto del empleado' }}
+                </ion-button>
+
+                @if (image) {
+                <div class="selfie-preview">
+                    <ion-img [src]="image"></ion-img>
+                </div>
+                }
+
+                <button
+                    type="button"
+                    class="btn-login"
+                    [class.cargando]="guardandoEstado === 'cargando'"
+                    [class.exito]="guardandoEstado === 'exito'"
+                    [disabled]="guardandoEstado !== 'idle'"
+                    (click)="guardarEmpleado()"
+                >
+                    @if (guardandoEstado === 'idle') {
+                    <span>Guardar empleado</span>
+                    } @if (guardandoEstado === 'cargando') {
+                    <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                    } @if (guardandoEstado === 'exito') {
+                    <ion-icon name="checkmark-outline" class="btn-check"></ion-icon>
+                    }
+                </button>
+            </form>
+        </div>
+    </div>
+</ion-content>

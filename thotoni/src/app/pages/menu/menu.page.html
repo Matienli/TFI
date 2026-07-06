@@ -1,0 +1,107 @@
+<header>
+    <i routerLink="/inicio" class="fa-solid fa-angle-left"></i>
+    <h1>Menu</h1>
+    <img src="assets/icon-only.png" alt="" />
+</header>
+
+<div class="contenido-scroll">
+    <main>
+        <h2>Nuestros Platos</h2>
+        <section class="platos-section">
+            @if (platos.length === 0) {
+            <p class="sin-items">No hay bebidas disponibles</p>
+            } @else {
+            <div class="slider-container">
+                @for (item of platos; track item.id) {
+                <div class="card-producto">
+                    <div class="fotos-container">
+                        <div class="foto-item" *ngFor="let foto of [item.foto_1_url, item.foto_2_url, item.foto_3_url]">
+                            <img [src]="foto" [alt]="item.nombre" class="foto-producto" />
+                        </div>
+                        <button class="btn-agregar-carrito" (click)="agregarAlCarrito(item)">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="info-producto">
+                        <h3>{{ item.nombre }}</h3>
+                        <p class="descripcion">{{ item.descripcion }}</p>
+                        <div class="detalles">
+                            <span class="tiempo">⏱ {{ item.tiempo }} min</span>
+
+                            <div class="cantidad-container" [class.hidden]="!tieneCantidad(item)">
+                                <button class="btn-cantidad btn-eliminar" (click)="quitarDelCarrito(item)">
+                                    @if (getCantidad(item) === 1) {
+                                    <i class="fa-solid fa-trash"></i>
+                                    } @else {
+                                    <i class="fa-solid fa-minus"></i>
+                                    }
+                                </button>
+                                <span class="cantidad">{{ getCantidad(item) }}</span>
+                                <button class="btn-cantidad btn-sumar" (click)="agregarAlCarrito(item)">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+
+                            <span class="precio">${{ item.precio }}</span>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </section>
+
+        <h2>Nuestras Bebidas</h2>
+        <section class="platos-section">
+            @if (bebidas.length === 0) {
+            <p class="sin-items">No hay bebidas disponibles</p>
+            } @else {
+            <div class="slider-container">
+                @for (item of bebidas; track item.id) {
+                <div class="card-producto">
+                    <div class="fotos-container">
+                        <div class="foto-item" *ngFor="let foto of [item.foto_1_url, item.foto_2_url, item.foto_3_url]">
+                            <img [src]="foto" [alt]="item.nombre" class="foto-producto" />
+                        </div>
+                        <button class="btn-agregar-carrito" (click)="agregarAlCarrito(item)">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <div class="info-producto">
+                        <h3>{{ item.nombre }}</h3>
+                        <p class="descripcion">{{ item.descripcion }}</p>
+                        <div class="detalles">
+                            <span class="tiempo">⏱ {{ item.tiempo }} min</span>
+
+                            <div class="cantidad-container" [class.hidden]="!tieneCantidad(item)">
+                                <button class="btn-cantidad btn-eliminar" (click)="quitarDelCarrito(item)">
+                                    @if (getCantidad(item) === 1) {
+                                    <i class="fa-solid fa-trash"></i>
+                                    } @else {
+                                    <i class="fa-solid fa-minus"></i>
+                                    }
+                                </button>
+                                <span class="cantidad">{{ getCantidad(item) }}</span>
+                                <button class="btn-cantidad btn-sumar" (click)="agregarAlCarrito(item)">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+
+                            <span class="precio">${{ item.precio }}</span>
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+            }
+        </section>
+    </main>
+</div>
+
+<section class="info-precio">
+    <span>Cantidad de items: {{getCantidadTotal()}}</span>
+    <span id="precio">Total: ${{getTotal()}}</span>
+    <span>Tiempo estimado: {{getTiempoEstimado()}} minutos</span>
+</section>

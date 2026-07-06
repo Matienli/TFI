@@ -1,0 +1,69 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-back-button slot="start" defaultHref="/juegos"></ion-back-button>
+        <ion-title>Memotest</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <div class="memotest-container">
+        <div class="bg-image"></div>
+
+        <div class="info-header">
+            <div class="vidas-container">
+                @for (i of [1,2,3,4,5]; track i) {
+                <span class="vida" [class.perdida]="i > vidas()">❤️</span>
+                }
+            </div>
+            <span class="pares-container">Pares: {{ paresEncontrados }} / 7</span>
+        </div>
+
+        @if (!juegoFinalizado()) {
+
+        <div class="tablero">
+            @for (carta of cartas(); track carta.id) {
+            <div
+                class="carta"
+                [class.oculta]="!carta.descubierta && !carta.encontrada"
+                [class.descubierta]="carta.descubierta && !carta.encontrada"
+                [class.encontrada]="carta.encontrada"
+                (click)="seleccionarCarta(carta)"
+            >
+                @if (carta.descubierta || carta.encontrada) {
+                <span class="emoji">{{ carta.imagen }}</span>
+                }
+            </div>
+            }
+        </div>
+
+        } @if (juegoFinalizado()) {
+
+        <ion-card>
+            <ion-card-content>
+                <div class="resultado">
+                    @if (gano()) {
+                    <span class="resultado-icono">🎉</span>
+                    <h2 class="ganador">¡Ganaste!</h2>
+
+                    @if (perfil?.perfil === 'cliente') {
+                    <span class="descuento-badge">🎁 20% de descuento</span>
+                    <p>Si era tu primer intento, el descuento se aplicó automáticamente a tu pedido.</p>
+                    } @else {
+                    <p>Los usuarios anónimos no acumulan descuentos.</p>
+                    } } @else {
+                    <span class="resultado-icono">😞</span>
+                    <h2 class="perdedor">¡Perdiste!</h2>
+                    <p>Te quedaste sin vidas. ¡Intentalo de nuevo!</p>
+                    }
+
+                    <ion-button expand="block" (click)="volver()">
+                        <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                        Volver a juegos
+                    </ion-button>
+                </div>
+            </ion-card-content>
+        </ion-card>
+
+        }
+    </div>
+</ion-content>

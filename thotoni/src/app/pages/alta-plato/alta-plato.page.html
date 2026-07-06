@@ -1,0 +1,116 @@
+<div class="alta-plato-container">
+    <div class="seccion-label">
+        <ion-icon name="restaurant-outline"></ion-icon>
+        Nuevo plato
+    </div>
+
+    <!-- Modal de resultado -->
+    @if (mensajeModal) {
+    <div class="mensaje-modal" [class.exito]="mensajeModal.exito" [class.error]="!mensajeModal.exito">
+        <ion-icon [name]="mensajeModal.exito ? 'checkmark-circle-outline' : 'close-circle-outline'"></ion-icon>
+        {{ mensajeModal.texto }}
+    </div>
+    }
+
+    <form [formGroup]="formulario">
+        <!-- NOMBRE -->
+        <p class="input-label">Nombre del plato <span class="requerido">*</span></p>
+        <ion-item
+            [class.ion-invalid]="formulario.get('nombre')?.touched && formulario.get('nombre')?.invalid"
+            [class.ion-valid]="formulario.get('nombre')?.touched && formulario.get('nombre')?.valid"
+        >
+            <ion-icon name="fast-food-outline" slot="start"></ion-icon>
+            <ion-input
+                formControlName="nombre"
+                type="text"
+                placeholder=" Ej: Sorrentinos con J/Q"
+                autocomplete="off"
+            ></ion-input>
+        </ion-item>
+        @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors?.['required']) {
+        <p class="error-msg">El nombre es obligatorio</p>
+        } @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors?.['minlength']) {
+        <p class="error-msg">Mínimo 3 caracteres</p>
+        } @if (formulario.get('nombre')?.touched && formulario.get('nombre')?.errors?.['duplicado']) {
+        <p class="error-msg">Ya existe un plato con ese nombre</p>
+        }
+
+        <!-- DESCRIPCIÓN -->
+        <p class="input-label">Descripción <span class="requerido">*</span></p>
+        <ion-item
+            class="item-textarea"
+            [class.ion-invalid]="formulario.get('descripcion')?.touched && formulario.get('descripcion')?.invalid"
+            [class.ion-valid]="formulario.get('descripcion')?.touched && formulario.get('descripcion')?.valid"
+        >
+            <ion-textarea
+                formControlName="descripcion"
+                placeholder=" Descripción del plato, ingredientes..."
+                [autoGrow]="false"
+                rows="3"
+            ></ion-textarea>
+        </ion-item>
+        @if (formulario.get('descripcion')?.touched && formulario.get('descripcion')?.errors?.['required']) {
+        <p class="error-msg">La descripción es obligatoria</p>
+        }
+
+        <!-- TIEMPO -->
+        <p class="input-label">Tiempo (min) <span class="requerido">*</span></p>
+        <ion-item
+            [class.ion-invalid]="formulario.get('tiempo')?.touched && formulario.get('tiempo')?.invalid"
+            [class.ion-valid]="formulario.get('tiempo')?.touched && formulario.get('tiempo')?.valid"
+        >
+            <ion-icon name="time-outline" slot="start"></ion-icon>
+            <ion-input formControlName="tiempo" type="tel" inputmode="numeric" placeholder=" Ej: 45"></ion-input>
+        </ion-item>
+        @if (formulario.get('tiempo')?.touched && formulario.get('tiempo')?.errors?.['required']) {
+        <p class="error-msg">El tiempo es obligatorio</p>
+        } @if (formulario.get('tiempo')?.touched && formulario.get('tiempo')?.errors?.['max']) {
+        <p class="error-msg">Máximo 180 minutos</p>
+        }
+
+        <!-- PRECIO -->
+        <p class="input-label">Precio ($) <span class="requerido">*</span></p>
+        <ion-item
+            [class.ion-invalid]="formulario.get('precio')?.touched && formulario.get('precio')?.invalid"
+            [class.ion-valid]="formulario.get('precio')?.touched && formulario.get('precio')?.valid"
+        >
+            <ion-icon name="pricetag-outline" slot="start"></ion-icon>
+            <ion-input formControlName="precio" type="tel" inputmode="numeric" placeholder=" Ej: 6500"></ion-input>
+        </ion-item>
+        @if (formulario.get('precio')?.touched && formulario.get('precio')?.errors?.['required']) {
+        <p class="error-msg">El precio es obligatorio</p>
+        }
+
+        <!-- FOTOS -->
+        <div class="foto-section">
+            <p class="input-label">
+                Fotos del plato <span class="requerido">*</span>
+                <span class="foto-hint">(3 obligatorias)</span>
+            </p>
+            <div class="grilla-fotos">
+                @for (foto of fotos; track $index) {
+                <div class="foto-item" [class.tiene-foto]="foto !== ''" (click)="cargarFotos($index)">
+                    @if (foto !== '') {
+                    <img [src]="foto" alt="Foto {{ $index + 1 }}" />
+                    } @else {
+                    <ion-icon name="camera-outline"></ion-icon>
+                    <p>Foto {{ $index + 1 }}</p>
+                    }
+                </div>
+                }
+            </div>
+            @if (intentoEnviar && tieneFotosFaltantes()) {
+            <p class="error-msg">Debés tomar las 3 fotos del plato</p>
+            }
+        </div>
+
+        <!-- GUARDAR -->
+        <button class="btn-guardar" [class.cargando]="cargando" [disabled]="cargando" (click)="guardarPlato()">
+            @if (!cargando) {
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            Guardar plato } @else {
+            <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+            }
+        </button>
+    </form>
+</div>

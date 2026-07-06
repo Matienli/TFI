@@ -1,0 +1,252 @@
+ion-content {
+    --background: #8b0000;
+}
+
+.contenedor {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px 60px;
+    background: radial-gradient(circle, #bf0a0a 0%, rgb(106, 15, 15) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-image {
+    position: absolute;
+    inset: 0;
+    background-image: url("/assets/splash-back.png");
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.05);
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.ahorcado-svg {
+    z-index: 1;
+    margin-bottom: 8px;
+
+    line,
+    circle {
+        stroke: rgba(252, 236, 196, 0.85);
+        stroke-linecap: round;
+    }
+}
+
+.palabra-container {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 16px 0 8px;
+    z-index: 1;
+}
+
+.letra-slot {
+    width: 32px;
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-bottom: 3px solid rgba(252, 236, 196, 0.6);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff5bc;
+    letter-spacing: 1px;
+    padding-bottom: 4px;
+}
+
+h1 {
+    font-size: 2rem;
+    letter-spacing: 10px;
+    color: #fff5bc;
+    font-weight: 700;
+    margin-bottom: 8px;
+    z-index: 1;
+    text-align: center;
+}
+
+h3 {
+    font-size: 1rem;
+    color: rgba(252, 236, 196, 0.75);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    z-index: 1;
+}
+
+.errores-indicador {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+    z-index: 1;
+
+    .circulo {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(252, 236, 196, 0.2);
+        border: 2px solid rgba(252, 236, 196, 0.4);
+        transition: background 0.2s;
+
+        &.usado {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+    }
+}
+
+.teclado {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 380px;
+    z-index: 1;
+    margin-bottom: 24px;
+
+    ion-button {
+        --background: rgba(255, 255, 255, 0.1);
+        --background-activated: rgba(255, 245, 188, 0.25);
+        --color: #fff5bc;
+        --border-radius: 10px;
+        --border-width: 1.5px;
+        --border-style: solid;
+        --border-color: rgba(255, 255, 255, 0.2);
+        --padding-start: 0;
+        --padding-end: 0;
+        width: 40px;
+        height: 44px;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        margin: 0;
+        flex-shrink: 0;
+
+        &[disabled] {
+            --background: rgba(255, 255, 255, 0.04);
+            --color: rgba(252, 236, 196, 0.2);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+    }
+}
+
+ion-card {
+    width: 100%;
+    max-width: 380px;
+    border-radius: 20px;
+    margin: 16px 0;
+    z-index: 1;
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+
+    &[color="success"] {
+        background: rgba(76, 175, 147, 0.2);
+        --background: rgba(76, 175, 147, 0.2);
+        border-color: rgba(76, 175, 147, 0.4);
+
+        ion-card-content {
+            color: #a8f0d8;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    &[color="danger"] {
+        background: rgba(255, 107, 107, 0.15);
+        --background: rgba(255, 107, 107, 0.15);
+        border-color: rgba(255, 107, 107, 0.35);
+
+        ion-card-content {
+            color: #ffb3b3;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+    }
+}
+
+.descuento-badge {
+    display: inline-block;
+    background: rgba(255, 245, 188, 0.15);
+    border: 1px solid rgba(255, 245, 188, 0.35);
+    color: #fff5bc;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    text-transform: uppercase;
+}
+
+.btn-reiniciar {
+    width: 100%;
+    max-width: 380px;
+    background: #fff5bc;
+    color: #7c1424;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    height: 52px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    z-index: 1;
+    transition: background 0.2s ease, transform 0.15s ease;
+
+    &:active {
+        transform: scale(0.97);
+        background: #f0d99a;
+    }
+
+    ion-icon {
+        font-size: 18px;
+    }
+}
+
+ion-button[expand="block"] {
+    --background: #fff5bc;
+    --color: #7c1424;
+    --border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    width: 100%;
+    max-width: 380px;
+    z-index: 1;
+}
+
+ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+
+    ion-title {
+        color: #fff5bc;
+        font-weight: 700;
+        letter-spacing: 1px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+    }
+
+    ion-back-button {
+        --color: #fff5bc;
+    }
+}
+
+ion-header::after {
+    display: none;
+}

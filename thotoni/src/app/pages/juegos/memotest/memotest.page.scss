@@ -1,0 +1,231 @@
+ion-content {
+    --background: #8b0000;
+}
+
+.memotest-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px 60px;
+    background: radial-gradient(circle, #bf0a0a 0%, rgb(106, 15, 15) 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.bg-image {
+    position: absolute;
+    inset: 0;
+    background-image: url("/assets/splash-back.png");
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.05);
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.info-header {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    z-index: 1;
+}
+
+.vidas-container {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+
+    .vida {
+        font-size: 22px;
+        transition: opacity 0.3s ease;
+
+        &.perdida {
+            opacity: 0.2;
+            filter: grayscale(1);
+        }
+    }
+}
+
+.pares-container {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: rgba(252, 236, 196, 0.7);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.tablero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 420px;
+    z-index: 1;
+    margin-bottom: 24px;
+}
+
+.carta {
+    width: calc(20% - 10px);
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 14px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+    &.oculta {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+
+        &:active {
+            transform: scale(0.93);
+            background: rgba(255, 245, 188, 0.15);
+        }
+    }
+
+    &.descubierta {
+        background: rgba(255, 245, 188, 0.15);
+        border-color: rgba(255, 245, 188, 0.4);
+        transform: scale(1.05);
+    }
+
+    &.encontrada {
+        background: rgba(76, 175, 147, 0.25);
+        border-color: rgba(76, 175, 147, 0.5);
+        cursor: default;
+    }
+}
+
+.emoji {
+    font-size: 2rem;
+    line-height: 1;
+    z-index: 1;
+}
+
+@media (max-width: 360px) {
+    .emoji {
+        font-size: 1.6rem;
+    }
+}
+
+ion-card {
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+    z-index: 1;
+    margin: 0 0 16px 0;
+}
+
+ion-card-header {
+    padding: 20px 20px 8px;
+}
+
+ion-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: rgba(252, 236, 196, 0.75);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1.4;
+}
+
+ion-card-content {
+    padding: 12px 20px 24px;
+}
+
+.resultado {
+    text-align: center;
+    padding: 8px 0 8px;
+
+    .resultado-icono {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    h2 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+
+        &.ganador {
+            color: #a8f0d8;
+        }
+        &.perdedor {
+            color: #ffb3b3;
+        }
+    }
+
+    p {
+        font-size: 0.95rem;
+        color: rgba(252, 236, 196, 0.75);
+        line-height: 1.6;
+        margin-bottom: 16px;
+    }
+
+    strong {
+        color: #fff5bc;
+    }
+}
+
+.descuento-badge {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 20px;
+    background: rgba(255, 245, 188, 0.15);
+    border: 1px solid rgba(255, 245, 188, 0.35);
+    color: #fff5bc;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 6px 18px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+ion-button[expand="block"] {
+    --background: #fff5bc;
+    --color: #7c1424;
+    --border-radius: 14px;
+    font-weight: 700;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+}
+
+ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+
+    ion-title {
+        color: #fff5bc;
+        font-weight: 700;
+        letter-spacing: 1px;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+    }
+
+    ion-back-button {
+        --color: #fff5bc;
+    }
+}
+
+ion-header::after {
+    display: none;
+}

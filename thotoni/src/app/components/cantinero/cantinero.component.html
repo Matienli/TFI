@@ -1,0 +1,191 @@
+<div class="cocina-container">
+    <div class="bg-image"></div>
+
+    <div class="top-navbar">
+        <div class="top-navbar-spacer"></div>
+        <img src="/assets/icon-only-2.png" alt="Logo" class="top-navbar-logo" />
+        <button class="top-navbar-logout" (click)="abrirModalLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+    </div>
+
+    <div class="mozo-header">
+        <div class="mozo-info">
+            <span class="mozo-rol">{{ usuario?.perfil | titlecase }}</span>
+            <span class="mozo-nombre">{{ usuario?.nombre }} {{ usuario?.apellido }}</span>
+        </div>
+        <div class="mozo-avatar">
+            @if (usuario?.foto_url) {
+            <img [src]="usuario.foto_url" alt="Avatar" />
+            } @else {
+            <img src="/assets/icons/users/cocinero.png" alt="Avatar" />
+            }
+        </div>
+    </div>
+
+    @if (tabActivo !== 'nuevo_plato') {
+
+    <div class="summary-grid">
+        <div class="stat-card">
+            <span class="stat-value">{{ pedidosPendientes.length }}</span>
+            <span class="stat-label">Pendientes</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ pedidosEnProceso.length }}</span>
+            <span class="stat-label">En proceso</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ pedidosListos.length }}</span>
+            <span class="stat-label">Listos</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ pedidosEntregados.length }}</span>
+            <span class="stat-label">Entregados</span>
+        </div>
+    </div>
+
+    <div class="cards-container">
+        <div class="seccion-label">
+            @if (tabActivo === 'pendiente') {
+            <i class="fa-solid fa-clipboard-list"></i> Pendientes } @if (tabActivo === 'en_proceso') {
+            <i class="fa-regular fa-clock"></i> En preparación } @if (tabActivo === 'listo') {
+            <i class="fa-solid fa-check"></i> Listos } @if (tabActivo === 'entregado') {
+            <i class="fa-solid fa-clipboard-check"></i> Entregados }
+        </div>
+
+        @for (pedido of pedidosFiltrados(); track pedido.pedido_id) {
+        <div
+            class="order-card"
+            [class.en-proceso]="pedido.estado_sector === 'en_proceso'"
+            [class.listo]="pedido.estado_sector === 'listo'"
+        >
+            <div class="order-header">
+                <div
+                    class="mesa-chip"
+                    [class.azul]="pedido.estado_sector === 'en_proceso'"
+                    [class.verde]="pedido.estado_sector === 'listo'"
+                >
+                    Mesa {{ pedido.mesa_id }}
+                </div>
+                <span class="order-time">
+                    <i class="fa-regular fa-clock"></i>
+                    {{ pedido.created_at | date : "HH:mm" : "GMT-3" }} hs
+                </span>
+                <span
+                    class="estado-pill"
+                    [class.nuevo]="pedido.estado_sector === 'pendiente'"
+                    [class.proceso]="pedido.estado_sector === 'en_proceso'"
+                    [class.listo]="pedido.estado_sector === 'listo'"
+                >
+                    {{
+                        pedido.estado_sector === "pendiente"
+                            ? "Nuevo"
+                            : pedido.estado_sector === "en_proceso"
+                            ? "En proceso"
+                            : "Listo"
+                    }}
+                </span>
+            </div>
+
+            <div class="order-items">
+                @for (item of pedido.items; track item.nombre) {
+                <div class="item-row">
+                    <span
+                        class="qty"
+                        [class.azul]="pedido.estado_sector === 'en_proceso'"
+                        [class.verde]="pedido.estado_sector === 'listo'"
+                    >
+                        {{ item.cantidad }}
+                    </span>
+                    <span class="item-nombre">{{ item.nombre }}</span>
+                </div>
+                }
+            </div>
+
+            @if (pedido.estado_sector === 'pendiente') {
+            <div class="order-footer">
+                <button
+                    class="btn-preparar"
+                    [disabled]="procesandoCocina() === pedido.pedido_id || exitoCocina() === pedido.pedido_id"
+                    (click)="iniciarPedido(pedido)"
+                >
+                    @if (procesandoCocina() === pedido.pedido_id) {
+                    <span class="spinner-btn"></span>
+                    } @else if (exitoCocina() === pedido.pedido_id) {
+                    <i class="fa-solid fa-check"></i>
+                    } @else {
+                    <i class="fa-solid fa-martini-glass"></i> Preparar }
+                </button>
+            </div>
+            } @if (pedido.estado_sector === 'en_proceso') {
+            <div class="order-footer">
+                <button
+                    class="btn-proceso"
+                    [disabled]="listoCocina() === pedido.pedido_id || exitoListo() === pedido.pedido_id"
+                    (click)="marcarListo(pedido)"
+                >
+                    @if (listoCocina() === pedido.pedido_id) {
+                    <span class="spinner-btn"></span>
+                    } @else if (exitoListo() === pedido.pedido_id) {
+                    <i class="fa-solid fa-check"></i>
+                    } @else {
+                    <i class="fa-solid fa-bell-concierge"></i> Marcar listo }
+                </button>
+            </div>
+            } @if (pedido.estado_sector === 'listo') {
+            <div class="order-footer listo-footer">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Esperando al mozo</span>
+            </div>
+            }
+        </div>
+        } @if (pedidosFiltrados().length === 0) {
+        <div class="sin-pedidos">
+            <i class="fa-regular fa-face-smile"></i>
+            <span>No hay pedidos en esta sección</span>
+        </div>
+        }
+    </div>
+    } @if (tabActivo === 'nuevo_plato') {
+    <app-alta-bebida></app-alta-bebida>
+    }
+
+    <div class="navbar-bottom">
+        <div class="tab-container" (click)="cambiarTab('pendiente')">
+            <i class="fa-solid fa-clipboard-list" [class.activo]="tabActivo === 'pendiente'"></i>
+            <span>Pendientes</span>
+        </div>
+        <div class="tab-container" (click)="cambiarTab('en_proceso')">
+            <i class="fa-regular fa-clock" [class.activo]="tabActivo === 'en_proceso'"></i>
+            <span>Preparación</span>
+        </div>
+        <div class="tab-container nuevo-plato" (click)="cambiarTab('nuevo_plato')">
+            <i class="fa-solid fa-plus" [class.plus-activo]="tabActivo === 'nuevo_plato'"></i>
+            <span>Nuevo trago</span>
+        </div>
+        <div class="tab-container" (click)="cambiarTab('listo')">
+            <i class="fa-solid fa-check" [class.activo]="tabActivo === 'listo'"></i>
+            <span>Listos</span>
+        </div>
+        <div class="tab-container" (click)="cambiarTab('entregado')">
+            <i class="fa-solid fa-clipboard-check" [class.activo]="tabActivo === 'entregado'"></i>
+            <span>Entregados</span>
+        </div>
+    </div>
+
+    @if (modalLogoutVisible()) {
+    <div class="modal-over" (click)="cerrarModalLogout()">
+        <div class="modal-card modal-logout" (click)="$event.stopPropagation()">
+            <div class="modal-logout-icono">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <span class="modal-logout-titulo">¿Cerrar sesión?</span>
+            <span class="modal-logout-subtitulo">Tu sesión actual se cerrará</span>
+            <div class="modal-logout-acciones">
+                <button class="btn-logout-cancelar" (click)="cerrarModalLogout()">Cancelar</button>
+                <button class="btn-logout-confirmar" (click)="logout()">Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

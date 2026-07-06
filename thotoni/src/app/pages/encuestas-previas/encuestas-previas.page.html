@@ -1,0 +1,76 @@
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <button class="btn-volver" (click)="volver()">
+      <i class="fa-solid fa-angle-left"></i>
+    </button>
+    <div class="header-info">
+      <span class="header-titulo">Encuestas previas</span>
+      <span class="header-subtitulo">{{ totalEncuestas }} respuestas registradas</span>
+    </div>
+    <img src="assets/icon-only.png" alt="Logo" class="header-logo" />
+  </div>
+
+  <!-- CARGANDO -->
+  <div *ngIf="cargando()" class="estado-container">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Cargando encuestas...</p>
+  </div>
+
+  <!-- SIN ENCUESTAS -->
+  <div *ngIf="!cargando() && totalEncuestas === 0" class="estado-container">
+    <i class="fa-solid fa-chart-simple icono-vacio"></i>
+    <h2>Sin datos aún</h2>
+    <p>Todavía no hay encuestas completadas.<br>¡Sé el primero en responder!</p>
+    <button class="btn-accion" (click)="volver()">Volver</button>
+  </div>
+
+  <!-- GRÁFICOS -->
+  <div *ngIf="!cargando() && totalEncuestas > 0" class="graficos-container">
+
+    <!-- INDICADOR DE PÁGINA -->
+    <div class="indicador">
+      <div class="indicador-titulo">{{ graficoInfo.titulo }}</div>
+      <div class="indicador-subtitulo">{{ graficoInfo.subtitulo }}</div>
+      <div class="dots">
+        <span
+          *ngFor="let g of graficos; let i = index"
+          class="dot"
+          [class.dot-activo]="graficoActual() === i"
+          (click)="graficoActual.set(i); renderizarGraficoActual()"
+        ></span>
+      </div>
+    </div>
+
+    <!-- CANVAS DEL GRÁFICO -->
+    <div class="grafico-wrapper">
+      <canvas #chartCanvas></canvas>
+    </div>
+
+    <!-- NAVEGACIÓN -->
+    <div class="navegacion">
+      <button
+        class="btn-nav"
+        (click)="anterior()"
+        [disabled]="graficoActual() === 0"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        Anterior
+      </button>
+
+      <span class="nav-contador">{{ graficoActual() + 1 }} / {{ totalGraficos }}</span>
+
+      <button
+        class="btn-nav btn-nav-siguiente"
+        (click)="siguiente()"
+        [disabled]="graficoActual() === totalGraficos - 1"
+      >
+        Siguiente
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+
+  </div>
+
+</div>

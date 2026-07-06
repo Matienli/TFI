@@ -1,0 +1,105 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* =========================
+ 🌐 GLOBAL STYLES
+========================= */
+
+ion-content {
+    --background: var(--app-background);
+}
+
+ion-button {
+    --border-radius: var(--button-border-radius);
+}
+
+/* Estados generales */
+button:disabled,
+ion-button[disabled] {
+    opacity: var(--disabled-opacity);
+}
+
+/* Hover (desktop) */
+ion-button:hover {
+    opacity: var(--hover-opacity);
+}
+
+/* Focus accesible */
+*:focus {
+    outline: var(--focus-outline);
+}
+
+:root {
+    // --- Colores de marca ---
+    --color-primary: #bf0a0a; // rojo principal (botones, chips, títulos)
+    --color-primary-dark: #7c1424; // rojo oscuro (header/toolbar)
+    --color-primary-light: #fdecea; // rojo muy suave (fondos de badges, pills)
+    --color-primary-hover: #da6060; // rojo medio (tab activo, hover)
+
+    // --- Colores de estado ---
+    --color-warning: #ed9e00; // amarillo/naranja (en proceso)
+    --color-warning-light: #fff8e1; // fondo warning suave
+    --color-success: #2e7d32; // verde (listo)
+    --color-success-light: #e0f5e0; // fondo success suave
+    --color-danger: #bf0a0a; // alias de primary (nuevo/error)
+    --color-danger-light: #fdecea; // alias de primary-light
+
+    // --- Fondos ---
+    --color-bg-app: #fcecc4; // fondo principal de la app (crema/arena)
+    --color-bg-cards: #fff6f6; // fondo del contenedor de cards
+    --color-bg-card: #ffffff; // fondo de cada card
+    --color-bg-header-card: #fdfaf8; // fondo del header de la card
+    --color-bg-footer-listo: #f4fbf4; // fondo footer cuando está listo
+
+    // --- Textos ---
+    --color-text-primary: #222222; // texto principal
+    --color-text-secondary: #525252; // texto de valores en stat-cards
+    --color-text-muted: #999999; // texto desactivado / tiempos
+    --color-text-label: #262626; // labels de stats
+    --color-text-white: #ffffff;
+    --color-text-on-primary: #fcecc4; // texto sobre fondo rojo oscuro (rol del mozo)
+
+    // --- Bordes / separadores ---
+    --color-border: #f5ede8; // líneas divisorias en cards
+    --color-border-empty: #eeeeee; // borde dashed "sin pedidos"
+    --color-scrollbar: #f0d0d0; // scrollbar interno de items
+
+    // --- Navbar ---
+    --color-navbar-bg: #bf0a0a; // mismo que primary
+    --color-navbar-icon: rgba(255, 255, 255, 0.6);
+}

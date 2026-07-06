@@ -1,0 +1,70 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-back-button slot="start" defaultHref="/juegos"></ion-back-button>
+        <ion-title>Ahorcado</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <div class="contenedor">
+        <div class="bg-image"></div>
+
+        <svg class="ahorcado-svg" width="160" height="160" viewBox="0 0 160 160">
+            <line x1="20" y1="150" x2="140" y2="150" stroke-width="4" />
+            <line x1="60" y1="150" x2="60" y2="10" stroke-width="4" />
+            <line x1="60" y1="10" x2="110" y2="10" stroke-width="4" />
+            <line x1="110" y1="10" x2="110" y2="30" stroke-width="4" />
+
+            @if (errores >= 1) {
+            <circle cx="110" cy="42" r="12" stroke-width="3" fill="none" />
+            } @if (errores >= 2) {
+            <line x1="110" y1="54" x2="110" y2="100" stroke-width="3" />
+            } @if (errores >= 3) {
+            <line x1="110" y1="65" x2="88" y2="85" stroke-width="3" />
+            } @if (errores >= 4) {
+            <line x1="110" y1="65" x2="132" y2="85" stroke-width="3" />
+            } @if (errores >= 5) {
+            <line x1="110" y1="100" x2="88" y2="125" stroke-width="3" />
+            } @if (errores >= 6) {
+            <line x1="110" y1="100" x2="132" y2="125" stroke-width="3" />
+            }
+        </svg>
+
+        <h1>{{ mostrarPalabra() }}</h1>
+
+        <h3>Errores: {{ errores }}/{{ maxErrores }}</h3>
+
+        @if (!juegoFinalizado) {
+        <div class="teclado">
+            @for (letra of teclado; track letra) {
+            <ion-button size="small" [disabled]="letrasUsadas.includes(letra)" (click)="seleccionarLetra(letra)">
+                {{ letra }}
+            </ion-button>
+            }
+        </div>
+        } @if (juegoFinalizado) { @if (gano) {
+        <ion-card color="success">
+            <ion-card-content>
+                ¡Ganaste! 🎉 @if (perfil?.perfil === 'cliente') {
+                <br />
+                <span class="descuento-badge">🎁 10% de descuento</span>
+                }
+            </ion-card-content>
+        </ion-card>
+        } @else {
+        <ion-card color="danger">
+            <ion-card-content>
+                ¡Perdiste! 😞
+                <br />
+                La palabra era: <strong>{{ palabra }}</strong>
+            </ion-card-content>
+        </ion-card>
+        }
+
+        <ion-button expand="block" (click)="iniciarJuego()">
+            <ion-icon slot="start" name="refresh-outline"></ion-icon>
+            Jugar otra vez
+        </ion-button>
+        }
+    </div>
+</ion-content>

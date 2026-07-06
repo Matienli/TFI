@@ -1,0 +1,19 @@
+<ion-content class="splash-content">
+  <div class="bg-image"></div>
+  <div class="splash-container">
+    <ng-lottie
+      [options]="options"
+      width="280px"
+      height="280px"
+      (animationCreated)="onAnimationCreated($event)"
+    >
+    </ng-lottie>
+
+    <div class="integrantes">
+      <p class="integrantes-titulo">Desarrollado por</p>
+      <p>Thomas Velazco</p>
+      <p>Matias Ortiz</p>
+      <p>Tomás Romero</p>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,383 @@
+<div class="cocina-container">
+    <div class="bg-image"></div>
+    <div class="top-navbar">
+        <div class="top-navbar-spacer"></div>
+        <img src="/assets/icon-only-2.png" alt="Logo" class="top-navbar-logo" />
+        <button class="top-navbar-logout" (click)="abrirModalLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+    </div>
+
+    <div class="mozo-header">
+        <div class="mozo-info">
+            <span class="mozo-rol">{{ usuario?.perfil | titlecase }}</span>
+            <span class="mozo-nombre">{{ usuario?.nombre }} {{ usuario?.apellido }}</span>
+        </div>
+        <div class="mozo-avatar">
+            @if (usuario?.foto_url) {
+            <img
+                [src]="usuario.foto_url"
+                style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover"
+                alt="Avatar"
+            />
+            } @else {
+            {{ usuario?.nombre?.charAt(0)?.toUpperCase() }}
+            }
+        </div>
+    </div>
+
+    <div class="summary-grid">
+        <div class="stat-card pendiente">
+            <span class="stat-value">{{ pedidosPendientes.length }}</span>
+            <span class="stat-label">Pendientes</span>
+        </div>
+        <div class="stat-card proceso">
+            <span class="stat-value">{{ pedidosConfirmados.length }}</span>
+            <span class="stat-label">Confirmados</span>
+        </div>
+        <div class="stat-card listo">
+            <span class="stat-value">{{ pedidosListos.length }}</span>
+            <span class="stat-label">Listos</span>
+        </div>
+        <div class="stat-card entregado">
+            <span class="stat-value">{{ pedidosEntregados.length }}</span>
+            <span class="stat-label">Entregados</span>
+        </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    @if (tabActivo === 'pendiente_mozo' || tabActivo === 'confirmado' || tabActivo === 'listo' || tabActivo ===
+    'entregado') {
+    <div class="seccion-label">PEDIDOS</div>
+    <div class="cards-container">
+        <!-- PENDIENTES -->
+        <div class="columna">
+            <div class="columna-titulo"><i class="fa-solid fa-clock"></i> Pendientes</div>
+            <div class="columna-scroll">
+                @if (pedidosPendientes.length === 0) {
+                <div class="sin-pedidos"><i class="fa-regular fa-clock"></i><span>Sin pedidos</span></div>
+                } @for (pedido of pedidosPendientes; track pedido.id) {
+                <div class="order-card" style="min-width: calc(100% - 16px)">
+                    <div class="order-header">
+                        <div class="mesa-chip">Mesa {{ pedido.mesa_id }}</div>
+                        <span class="order-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ pedido.created_at | date : "HH:mm" }} hs
+                        </span>
+                    </div>
+                    <div class="order-items">
+                        @for (item of pedido.items; track item.id) {
+                        <div class="item-row">
+                            <span class="qty">{{ item.cantidad }}</span>
+                            <span class="item-nombre">{{ item.nombre }}</span>
+                        </div>
+                        }
+                    </div>
+                    <div class="order-footer" style="display: flex; gap: 8px">
+                        <button class="btn-preparar" (click)="confirmarPedido(pedido)">
+                            <i class="fa-solid fa-check"></i> Confirmar
+                        </button>
+                        <button class="btn-proceso" (click)="rechazarPedido(pedido)">
+                            <i class="fa-solid fa-x"></i> Rechazar
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- PREPARANDO -->
+        <div class="columna columna--chica">
+            <div class="columna">
+                <div class="columna-titulo"><i class="fa-solid fa-mortar-pestle"></i> Preparando</div>
+                <div class="columna-scroll">
+                    @if (pedidosConfirmados.length === 0) {
+                    <div class="sin-pedidos"><i class="fa-solid fa-mortar-pestle"></i><span>Sin pedidos</span></div>
+                    } @for (pedido of pedidosConfirmados; track pedido.id) {
+                    <div class="order-card en-proceso" style="min-width: calc(100% - 16px)">
+                        <div class="order-header">
+                            <div class="mesa-chip azul">Mesa {{ pedido.mesa_id }}</div>
+                            <span class="order-time">
+                                <i class="fa-regular fa-clock"></i>
+                                {{ pedido.created_at | date : "HH:mm" }} hs
+                            </span>
+                        </div>
+                        <div class="order-items">
+                            @for (item of pedido.items; track item.id) {
+                            <div class="item-row">
+                                <span class="qty azul">{{ item.cantidad }}</span>
+                                <span class="item-nombre">{{ item.nombre }}</span>
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTOS -->
+        <div class="columna">
+            <div class="columna-titulo"><i class="fa-solid fa-check"></i> Listos</div>
+            <div class="columna-scroll">
+                @if (pedidosListos.length === 0) {
+                <div class="sin-pedidos"><i class="fa-solid fa-check"></i><span>Sin pedidos</span></div>
+                } @for (pedido of pedidosListos; track pedido.id) {
+                <div class="order-card listo" style="min-width: calc(100% - 16px)">
+                    <div class="order-header">
+                        <div class="mesa-chip verde">Mesa {{ pedido.mesa_id }}</div>
+                        <span class="order-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ pedido.created_at | date : "HH:mm" }} hs
+                        </span>
+                    </div>
+                    <div class="order-items">
+                        @for (item of pedido.items; track item.id) {
+                        <div class="item-row">
+                            <span class="qty verde">{{ item.cantidad }}</span>
+                            <span class="item-nombre">{{ item.nombre }}</span>
+                        </div>
+                        }
+                    </div>
+                    <div class="order-footer">
+                        <button class="btn-preparar" (click)="marcarEntregado(pedido)">
+                            <i class="fa-solid fa-utensils"></i> Entregar
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- ENTREGADOS -->
+        <div class="columna">
+            <div class="columna-titulo"><i class="fa-solid fa-utensils"></i> Entregados</div>
+            <div class="columna-scroll">
+                @if (pedidosEntregados.length === 0) {
+                <div class="sin-pedidos"><i class="fa-solid fa-utensils"></i><span>Sin pedidos</span></div>
+                } @for (pedido of pedidosEntregados; track pedido.id) {
+                <div class="order-card entregado" style="min-width: calc(100% - 16px)">
+                    <div class="order-header">
+                        <div class="mesa-chip">Mesa {{ pedido.mesa_id }}</div>
+                        <span class="order-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ pedido.created_at | date : "HH:mm" }} hs
+                        </span>
+                    </div>
+                    <div class="order-items">
+                        @for (item of pedido.items; track item.id) {
+                        <div class="item-row">
+                            <span class="qty">{{ item.cantidad }}</span>
+                            <span class="item-nombre">{{ item.nombre }}</span>
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- CONSULTAS -->
+    @if (tabActivo === 'consultas') {
+    <div class="seccion-label">CONSULTAS POR MESA</div>
+    @if (mesasOcupadas().length === 0) {
+    <div class="sin-mesas">
+        <i class="fa-solid fa-chair"></i>
+        <p>No hay mesas ocupadas en este momento.</p>
+    </div>
+    } @if (mesasOcupadas().length > 0) {
+    <div class="mesas-grid">
+        @for (mesa of mesasOcupadas(); track mesa.id) {
+        <div class="mesa-btn-container" (click)="irAlChat(mesa.id)">
+            <div class="mesa-btn">
+                <i class="fa-solid fa-comments"></i>
+                <span>Mesa {{ mesa.numero }}</span>
+                <small>{{ mesa.tipo }}</small>
+            </div>
+            @if (noLeidosDeMesa(mesa.id) > 0) {
+            <div class="badge-noleidos">{{ noLeidosDeMesa(mesa.id) }}</div>
+            }
+        </div>
+        }
+    </div>
+    } }
+
+    <!-- COBROS -->
+    @if (tabActivo === 'cuenta_solicitada') {
+    <div class="seccion-label">COBROS</div>
+    <div class="cards-container">
+        <!-- CUENTAS SOLICITADAS -->
+        <div class="columna">
+            <div class="columna-titulo"><i class="fa-solid fa-receipt"></i> Cuentas solicitadas</div>
+            <div class="columna-scroll">
+                @if (pedidosCuentaSolicitada.length === 0) {
+                <div class="sin-pedidos">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>Sin cuentas pendientes</span>
+                </div>
+                } @for (pedido of pedidosCuentaSolicitada; track pedido.id) {
+                <div class="order-card" style="min-width: calc(100% - 16px)">
+                    <div class="order-header">
+                        <div class="mesa-chip">Mesa {{ pedido.mesa_id }}</div>
+                        <span class="order-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ pedido.created_at | date : "HH:mm" }} hs
+                        </span>
+                        <span class="estado-pill nuevo">Cuenta solicitada</span>
+                    </div>
+                    <div class="order-items">
+                        @for (item of pedido.items; track item.id) {
+                        <div class="item-row">
+                            <span class="qty">{{ item.cantidad }}</span>
+                            <span class="item-nombre">{{ item.nombre }}</span>
+                            <span class="item-precio">${{ item.precio_unitario * item.cantidad }}</span>
+                        </div>
+                        }
+                    </div>
+                    <div class="ticket-totales">
+                        <div class="ticket-fila">
+                            <span>Subtotal</span>
+                            <span>${{ calcularSubtotal(pedido) }}</span>
+                        </div>
+                        @if (pedido.descuento_juego > 0) {
+                        <div class="ticket-fila descuento">
+                            <span>Descuento juego ({{ pedido.descuento_juego }}%)</span>
+                            <span>-${{ ((calcularSubtotal(pedido) * pedido.descuento_juego) / 100).toFixed(2) }}</span>
+                        </div>
+                        } @if (pedido.propina > 0) {
+                        <div class="ticket-fila propina">
+                            <span>Propina ({{ pedido.propina }}%)</span>
+                            <span
+                                >+${{
+                                    (
+                                        (calcularSubtotal(pedido) *
+                                            (1 - (pedido.descuento_juego ?? 0) / 100) *
+                                            pedido.propina) /
+                                        100
+                                    ).toFixed(2)
+                                }}</span
+                            >
+                        </div>
+                        }
+                        <div class="ticket-separador"></div>
+                        <div class="ticket-fila ticket-total">
+                            <span>TOTAL</span>
+                            <span>${{ calcularTotal(pedido) }}</span>
+                        </div>
+                    </div>
+                    <div class="order-footer">
+                        <button class="btn-preparar" (click)="generarTicketYCobrar(pedido)">
+                            <i class="fa-solid fa-file-invoice-dollar"></i> Generar ticket
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+
+        <!-- PAGOS A CONFIRMAR -->
+        <div class="columna">
+            <div class="columna-titulo"><i class="fa-solid fa-hand-holding-dollar"></i> Pagos a confirmar</div>
+            @if (pedidosPagoPendiente.length === 0) {
+            <div class="sin-pedidos" style="height: auto; padding: 20px; border-radius: 12px">
+                <i class="fa-solid fa-check-circle"></i>
+                <span>Sin pagos pendientes</span>
+            </div>
+            }
+            <div class="pagos-lista">
+                @for (pedido of pedidosPagoPendiente; track pedido.id) {
+                <div class="order-card pago-card">
+                    <div class="order-header">
+                        <div class="mesa-chip verde">Mesa {{ pedido.mesa_id }}</div>
+                        <span class="order-time">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ pedido.created_at | date : "HH:mm" }} hs
+                        </span>
+                        <span class="estado-pill listo">Pago enviado</span>
+                    </div>
+                    <div class="order-items">
+                        @for (item of pedido.items; track item.id) {
+                        <div class="item-row">
+                            <span class="qty verde">{{ item.cantidad }}</span>
+                            <span class="item-nombre">{{ item.nombre }}</span>
+                            <span class="item-precio">${{ item.precio_unitario * item.cantidad }}</span>
+                        </div>
+                        }
+                    </div>
+                    <div class="ticket-totales">
+                        @if (pedido.descuento_juego > 0) {
+                        <div class="ticket-fila descuento">
+                            <span>Descuento juego ({{ pedido.descuento_juego }}%)</span>
+                            <span>-${{ ((calcularSubtotal(pedido) * pedido.descuento_juego) / 100).toFixed(2) }}</span>
+                        </div>
+                        } @if (pedido.propina > 0) {
+                        <div class="ticket-fila propina">
+                            <span>Propina ({{ pedido.propina }}%)</span>
+                            <span
+                                >+${{
+                                    (
+                                        (calcularSubtotal(pedido) *
+                                            (1 - (pedido.descuento_juego ?? 0) / 100) *
+                                            pedido.propina) /
+                                        100
+                                    ).toFixed(2)
+                                }}</span
+                            >
+                        </div>
+                        }
+                        <div class="ticket-separador"></div>
+                        <div class="ticket-fila ticket-total">
+                            <span>TOTAL</span>
+                            <span>${{ calcularTotal(pedido) }}</span>
+                        </div>
+                    </div>
+                    <div class="order-footer">
+                        <button class="btn-preparar" (click)="confirmarPago(pedido)">
+                            <i class="fa-solid fa-check-double"></i> Confirmar pago
+                        </button>
+                    </div>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- NAVBAR -->
+    <div class="navbar-bottom">
+        <div class="tab-container" (click)="cambiarTab('pendiente_mozo')">
+            <i class="fa-solid fa-clipboard-list" [class.activo]="tabActivo === 'pendiente_mozo'"></i>
+            <span>Pedidos</span>
+        </div>
+        <div class="tab-container tab-consultas" (click)="cambiarTab('consultas')">
+            <div class="icon-wrapper">
+                <i class="fa-regular fa-comment" [class.activo]="tabActivo === 'consultas'"></i>
+                <div class="badge-tab" *ngIf="totalNoLeidos > 0">{{ totalNoLeidos }}</div>
+            </div>
+            <span>Consultas</span>
+        </div>
+        <div class="tab-container" (click)="cambiarTab('cuenta_solicitada')">
+            <i class="fa-solid fa-credit-card" [class.activo]="tabActivo === 'cuenta_solicitada'"></i>
+            <span>Cobros</span>
+        </div>
+    </div>
+
+    <!-- MODAL LOGOUT -->
+    @if (modalLogoutVisible()) {
+    <div class="modal-over" (click)="cerrarModalLogout()">
+        <div class="modal-card modal-logout" (click)="$event.stopPropagation()">
+            <div class="modal-logout-icono">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <span class="modal-logout-titulo">¿Cerrar sesión?</span>
+            <span class="modal-logout-subtitulo">Tu sesión actual se cerrará</span>
+            <div class="modal-logout-acciones">
+                <button class="btn-logout-cancelar" (click)="cerrarModalLogout()">Cancelar</button>
+                <button class="btn-logout-confirmar" (click)="logout()">Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,103 @@
+<ion-content [fullscreen]="true">
+    <div class="register-container">
+        @if (!modoEmbebido) {
+        <div class="bg-image"></div>
+        <div class="register-header">
+            <ion-button fill="clear" class="btn-back" routerLink="/ingresar">
+                <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <h1 class="register-title">Crear cuenta</h1>
+            <div style="width: 44px"></div>
+        </div>
+        }
+
+        <div class="form-block">
+            <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+                <p class="input-label">D.N.I.</p>
+                <ion-item>
+                    <ion-icon name="card-outline" slot="start"></ion-icon>
+                    <ion-input type="text" placeholder="12345678" formControlName="dni"></ion-input>
+                    <ion-button fill="clear" class="btn-scan" slot="end" (click)="scanDNI()">
+                        <ion-icon name="camera-outline"></ion-icon>
+                    </ion-button>
+                </ion-item>
+
+                <p class="input-label">Apellido</p>
+                <ion-item>
+                    <ion-icon name="person-outline" slot="start"></ion-icon>
+                    <ion-input type="text" placeholder="Gomez" formControlName="apellido"></ion-input>
+                </ion-item>
+
+                <p class="input-label">Nombre</p>
+                <ion-item>
+                    <ion-icon name="person-outline" slot="start"></ion-icon>
+                    <ion-input type="text" placeholder="Juan" formControlName="nombre"></ion-input>
+                </ion-item>
+
+                <p class="input-label">Correo electrónico</p>
+                <ion-item>
+                    <ion-icon name="mail-outline" slot="start"></ion-icon>
+                    <ion-input type="email" placeholder="juangomez@gmail.com" formControlName="email"></ion-input>
+                </ion-item>
+
+                <p class="input-label">Contraseña</p>
+                <ion-item>
+                    <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+                    <ion-input type="password" placeholder="Ingresa tu contraseña" formControlName="password">
+                        <ion-input-password-toggle
+                            show-icon="eye-off"
+                            hide-icon="eye"
+                            color="light"
+                            slot="end"
+                        ></ion-input-password-toggle>
+                    </ion-input>
+                </ion-item>
+
+                <p class="input-label">Repetir contraseña</p>
+                <ion-item>
+                    <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+                    <ion-input type="password" placeholder="Repetí tu contraseña" formControlName="confirmPassword">
+                        <ion-input-password-toggle
+                            show-icon="eye-off"
+                            hide-icon="eye"
+                            color="light"
+                            slot="end"
+                        ></ion-input-password-toggle>
+                    </ion-input>
+                </ion-item>
+
+                <ion-button expand="full" class="btn-selfie" (click)="takeSelfie()">
+                    <ion-icon name="camera-outline" slot="start"></ion-icon>
+                    {{ useImage ? 'Cargar imagen' : 'Tomar selfie' }}
+                </ion-button>
+
+                @if (image) {
+                <div class="selfie-preview">
+                    <ion-img [src]="image"></ion-img>
+                </div>
+                }
+
+                <button
+                    type="button"
+                    class="btn-login"
+                    [class.cargando]="registerEstado === 'cargando'"
+                    [class.exito]="registerEstado === 'exito'"
+                    [disabled]="registerEstado !== 'idle'"
+                    (click)="onRegister()"
+                >
+                    @if (registerEstado === 'idle') {
+                    <span>Registrarse</span>
+                    } @if (registerEstado === 'cargando') {
+                    <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                    } @if (registerEstado === 'exito') {
+                    <ion-icon name="checkmark-outline" class="btn-check"></ion-icon>
+                    }
+                </button>
+
+                <p class="register-link">
+                    ¿Ya tenés cuenta? <span routerLink="/ingresar"><strong>Iniciá sesión</strong></span>
+                </p>
+            </form>
+        </div>
+    </div>
+</ion-content>

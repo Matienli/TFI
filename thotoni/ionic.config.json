@@ -1,0 +1,8 @@
+{
+  "name": "thotoni",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular",
+  "standalone": false
+}

@@ -1,0 +1,388 @@
+<div class="cliente-container">
+    <div class="bg-image"></div>
+
+    @if (!menuAbierto()) {
+    <div class="top-navbar">
+        <div class="top-navbar-spacer"></div>
+        <img src="assets/icon-only.png" alt="Logo Thotoni" class="top-navbar-logo" />
+        <button class="top-navbar-logout" (click)="abrirModalLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+    </div>
+
+    <div class="cliente-header">
+        <div class="cliente-info">
+            <span class="cliente-rol">Cliente</span>
+            <span class="cliente-nombre">{{ usuario?.nombre }} {{ usuario?.apellido }}</span>
+        </div>
+        <div class="cliente-avatar">
+            <img
+                [src]="usuario?.foto_url || '/assets/icons/users/default.png'"
+                (error)="$any($event.target).src = '/assets/icons/users/default.png'"
+                alt="Avatar"
+            />
+        </div>
+    </div>
+    } @if (!en_espera() && !mesa_asignada()) {
+    <div class="cards-container">
+        <div class="seccion-label"><i class="fa-solid fa-door-open"></i> Bienvenido a Thotoni</div>
+        <div class="estado-card">
+            <i class="fa-solid fa-qrcode icono-grande"></i>
+            <p class="estado-texto">Para ingresar, escanee el código QR ubicado en la entrada del local.</p>
+        </div>
+        <button class="btn-primario" (click)="escanearQr('validarIngreso')">
+            <i class="fa-solid fa-qrcode"></i>
+            Escanear QR de ingreso
+        </button>
+        <button class="btn-secundario" (click)="irAEncuestasPrevias()">
+            <i class="fa-solid fa-bar-chart"></i>
+            Ver encuestas previas
+        </button>
+    </div>
+
+    } @else if (en_espera() && !mesa_asignada()) {
+    <div class="cards-container">
+        <div class="seccion-label"><i class="fa-solid fa-hourglass-half"></i> En lista de espera</div>
+        <div class="estado-card">
+            <i class="fa-solid fa-hourglass-half icono-grande icono-naranja"></i>
+            <p class="estado-texto">El maître le asignará una mesa en breve. Por favor, aguarde.</p>
+        </div>
+        <button class="btn-primario" (click)="actualizarEstado()">
+            <i class="fa-solid fa-rotate-right"></i>
+            Actualizar estado
+        </button>
+        <button class="btn-secundario" (click)="irAEncuestasPrevias()">
+            <i class="fa-solid fa-bar-chart"></i>
+            Ver encuestas previas
+        </button>
+    </div>
+
+    } @else if (mesa_asignada() && !mesa_confirmada()) {
+    <div class="cards-container">
+        <div class="seccion-label"><i class="fa-solid fa-chair"></i> Mesa asignada</div>
+        <div class="estado-card">
+            <div class="mesa-numero-grande">{{ mesa_asignada()?.numero }}</div>
+            <p class="estado-texto">
+                Tipo: {{ mesa_asignada()?.tipo | titlecase }} — Capacidad: {{ mesa_asignada()?.capacidad }} personas
+            </p>
+            <p class="estado-texto">Escanee el QR de su mesa para acceder al menú.</p>
+        </div>
+        <button class="btn-primario" (click)="escanearQr('validarMesa')">
+            <i class="fa-solid fa-qrcode"></i>
+            Escanear QR de mesa {{ mesa_asignada()?.numero }}
+        </button>
+        <button class="btn-secundario" (click)="irAlChat()">
+            <i class="fa-solid fa-bar-chart"></i>
+            Consultar al mozo
+        </button>
+        <button class="btn-secundario" (click)="irAEncuestasPrevias()">
+            <i class="fa-solid fa-bar-chart"></i>
+            Ver encuestas previas
+        </button>
+    </div>
+
+    } @else if (mesa_confirmada()) { @if (menuAbierto()) {
+    <div class="cards-container menu-activo">
+        <h2 class="seccion-label"><i class="fa-solid fa-utensils"></i> Nuestros Platos</h2>
+        <div class="slider-container">
+            @for(product of dishes_list(); track product.id) {
+            <app-product [product]="product"></app-product>
+            }
+        </div>
+        <h2 class="seccion-label" style="margin-top: 8px"><i class="fa-solid fa-wine-glass"></i> Nuestras Bebidas</h2>
+        <div class="slider-container">
+            @for(product of drinks_list(); track product.id) {
+            <app-product [product]="product"></app-product>
+            }
+        </div>
+    </div>
+    <div class="info-precio">
+        <div class="carrito-info">
+            <span>{{ chartService.cantidadTotal() }} ítems</span>
+            <span class="precio-total">${{ chartService.total() }}</span>
+            <span>{{ chartService.tiempoEstimado() }} min</span>
+        </div>
+        <div class="carrito-acciones">
+            <button class="btn-carrito-back" (click)="cerrarMenu()">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button class="btn-carrito-trash" (click)="limpiarCarrito()" [disabled]="!tieneCarrito">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+            <button class="btn-confirmar-pedido" [disabled]="!tieneCarrito" (click)="confirmarPedido()">
+                Confirmar pedido
+            </button>
+        </div>
+    </div>
+
+    } @else {
+    <div class="cards-container">
+        <div class="seccion-label">
+            <i class="fa-solid fa-receipt"></i> Tu pedido — Mesa {{ mesa_asignada()?.numero }}
+        </div>
+
+        @if (!estado_pedido()) {
+        <div class="estado-card">
+            <i class="fa-solid fa-utensils icono-grande"></i>
+            <p class="estado-texto">¡Ya podés pedir! Abrí el menú para elegir tus platos.</p>
+        </div>
+        <button class="btn-primario" (click)="abrirMenu()"><i class="fa-solid fa-utensils"></i> Ver menú</button>
+        } @if (estado_pedido() === 'pendiente_mozo') {
+        <div class="estado-card">
+            <i class="fa-solid fa-hourglass-half icono-grande icono-naranja"></i>
+            <p class="estado-texto">Pedido enviado. Esperando confirmación del mozo.</p>
+        </div>
+        <button class="btn-secundario" (click)="escanearQr('obtenerEstado')">
+            <i class="fa-solid fa-qrcode"></i> Escanear QR para ver estado
+        </button>
+        } @if (estado_pedido() === 'rechazado') {
+        <div class="estado-card">
+            <i class="fa-solid fa-circle-xmark icono-grande icono-rojo"></i>
+            <p class="estado-texto">Tu pedido fue rechazado. Podés modificarlo y enviarlo nuevamente.</p>
+        </div>
+        <button class="btn-primario" (click)="abrirMenu()"><i class="fa-solid fa-pen"></i> Modificar pedido</button>
+        <button class="btn-secundario" (click)="escanearQr('obtenerEstado')">
+            <i class="fa-solid fa-qrcode"></i> Escanear QR para ver estado
+        </button>
+        } @if (estado_pedido() === 'confirmado') {
+        <div class="estado-card">
+            <i class="fa-solid fa-circle-check icono-grande icono-verde"></i>
+            <p class="estado-texto">¡Pedido confirmado! Está siendo preparado.</p>
+        </div>
+        <button class="btn-secundario" (click)="escanearQr('obtenerEstado')">
+            <i class="fa-solid fa-qrcode"></i> Escanear QR para ver estado
+        </button>
+        } @if (estado_pedido() === 'listo') {
+        <div class="estado-card">
+            <i class="fa-solid fa-bell-concierge icono-grande icono-verde"></i>
+            <p class="estado-texto">¡Tu pedido está listo! El mozo lo llevará a tu mesa en breve.</p>
+        </div>
+        <button class="btn-secundario" (click)="escanearQr('obtenerEstado')">
+            <i class="fa-solid fa-qrcode"></i> Escanear QR para ver estado
+        </button>
+        } @if (estado_pedido() === 'entregado' && !recepcionConfirmada()) {
+        <div class="estado-card">
+            <i class="fa-solid fa-plate-wheat icono-grande icono-verde"></i>
+            <p class="estado-texto">¡Tu pedido fue entregado! Por favor confirmá que lo recibiste.</p>
+        </div>
+        <button class="btn-primario" (click)="confirmarRecepcion()">
+            <i class="fa-solid fa-circle-check"></i> Confirmar recepción del pedido
+        </button>
+        } @if (estado_pedido() === 'entregado' && recepcionConfirmada()) {
+        <div class="estado-card">
+            <i class="fa-solid fa-circle-check icono-grande icono-verde"></i>
+            <p class="estado-texto">¡Recepción confirmada! Podés pedir la cuenta, jugar o dejar una encuesta.</p>
+        </div>
+        <button class="btn-primario" (click)="abrirModalPropina()">
+            <i class="fa-solid fa-receipt"></i> Pedir la cuenta
+        </button>
+        } @if (estado_pedido() === 'cuenta_solicitada') {
+        <div class="estado-card">
+            <i class="fa-solid fa-hourglass-half icono-grande icono-naranja"></i>
+            <p class="estado-texto">Cuenta solicitada. Esperando que el mozo genere el ticket.</p>
+        </div>
+        <button class="btn-secundario" (click)="escanearQr('obtenerEstado')">
+            <i class="fa-solid fa-qrcode"></i> Escanear QR para ver estado
+        </button>
+        } @if (estado_pedido() === 'cuenta_generada') {
+        <div class="estado-card">
+            <i class="fa-solid fa-file-invoice-dollar icono-grande"></i>
+            <p class="estado-texto">¡Tu cuenta está lista!</p>
+        </div>
+        <button class="btn-primario" (click)="abrirTicket()">
+            <i class="fa-solid fa-credit-card"></i> Ver y pagar cuenta
+        </button>
+        } @if (estado_pedido() === 'pagado') {
+        <div class="estado-card">
+            <i class="fa-solid fa-circle-check icono-grande icono-verde"></i>
+            <p class="estado-texto">Pago realizado. Esperando confirmación del mozo.</p>
+        </div>
+        <button class="btn-secundario" (click)="escanearQr('obtenerEstado')">
+            <i class="fa-solid fa-qrcode"></i> Escanear QR para ver estado
+        </button>
+        } @if (estado_pedido() === 'finalizado') {
+        <div class="estado-card">
+            <i class="fa-solid fa-face-laugh-beam icono-grande icono-verde"></i>
+            <p class="estado-texto">¡Todo listo! Gracias por tu visita. ¡Hasta la próxima!</p>
+        </div>
+        }
+
+        <div class="acciones-secundarias">
+            @if (puedeVerEncuesta) {
+            <button class="btn-secundario" (click)="irAEncuesta()">
+                <i class="fa-solid fa-star"></i> Dejar encuesta
+            </button>
+            }
+            <button class="btn-secundario" (click)="irAlChat()">
+                <i class="fa-solid fa-comment"></i>
+                Consultar al mozo
+            </button>
+            <button class="btn-secundario" (click)="irAJuegos()"><i class="fa-solid fa-gamepad"></i> Juegos</button>
+            <button class="btn-secundario" (click)="irAEncuestasPrevias()">
+                <i class="fa-solid fa-bar-chart"></i> Ver encuestas previas
+            </button>
+        </div>
+    </div>
+    } @if (ticketVisible()) {
+    <div class="ticket-overlay">
+        <div class="ticket-container">
+            <div class="ticket-header">
+                <img src="assets/icon-only.png" class="ticket-logo" />
+                <p class="ticket-nombre-local">THOTONI</p>
+                <p class="ticket-subtitulo">Restaurante</p>
+                <p class="ticket-fecha">{{ fechaTicket() }}</p>
+                <p class="ticket-mesa">MESA {{ mesa_asignada()?.numero }}</p>
+            </div>
+            <div class="ticket-linea-corte">- - - - - - - - - - - - - - - - - - - -</div>
+            <div class="ticket-items">
+                <div class="ticket-item-header">
+                    <span>Producto</span>
+                    <span>Cant.</span>
+                    <span>Subtotal</span>
+                </div>
+                @for (item of itemsTicket(); track item.nombre) {
+                <div class="ticket-item-fila">
+                    <span class="ticket-item-nombre">{{ item.nombre }}</span>
+                    <span class="ticket-item-cant">{{ item.cantidad }}x ${{ item.precio_unitario }}</span>
+                    <span class="ticket-item-precio">${{ item.cantidad * item.precio_unitario }}</span>
+                </div>
+                }
+            </div>
+            <div class="ticket-linea-corte">- - - - - - - - - - - - - - - - - - - -</div>
+            <div class="ticket-totales">
+                <div class="ticket-total-fila">
+                    <span>Subtotal</span>
+                    <span>${{ pedido_activo()?.total }}</span>
+                </div>
+                @if (descuentoAplicado() > 0) {
+                <div class="ticket-total-fila ticket-descuento">
+                    <span>Descuento juegos ({{ descuentoAplicado() }}%)</span>
+                    <span>-${{ calcularDescuento() }}</span>
+                </div>
+                } @if (propinaSeleccionada() > 0) {
+                <div class="ticket-total-fila ticket-propina">
+                    <span>Propina ({{ propinaSeleccionada() }}%)</span>
+                    <span>+${{ calcularPropina() }}</span>
+                </div>
+                }
+                <div class="ticket-linea-corte">- - - - - - - - - - - - - - - - -</div>
+                <div class="ticket-total-fila ticket-gran-total">
+                    <span>TOTAL</span>
+                    <span>${{ calcularTotalFinal() }}</span>
+                </div>
+                <p class="ticket-gracias">¡Gracias por su visita!</p>
+            </div>
+            @if (!formTarjetaVisible()) {
+            <div class="ticket-acciones">
+                <button class="btn-primario" (click)="pagarEfectivo()">
+                    <i class="fa-solid fa-money-bill-wave"></i> Pagar en efectivo
+                </button>
+                <button class="btn-secundario" (click)="formTarjetaVisible.set(true)">
+                    <i class="fa-solid fa-credit-card"></i> Pagar con tarjeta
+                </button>
+            </div>
+            } @if (formTarjetaVisible()) {
+            <div class="form-tarjeta">
+                <p class="input-label">Número de tarjeta</p>
+                <ion-item>
+                    <ion-icon name="card-outline" slot="start"></ion-icon>
+                    <ion-input
+                        type="tel"
+                        inputmode="numeric"
+                        placeholder="1234 5678 9012 3456"
+                        maxlength="19"
+                        (ionInput)="tarjeta.numero = $event.detail.value || ''"
+                    ></ion-input>
+                </ion-item>
+                <p class="input-label">Nombre en la tarjeta</p>
+                <ion-item>
+                    <ion-icon name="person-outline" slot="start"></ion-icon>
+                    <ion-input
+                        type="text"
+                        placeholder="JUAN GOMEZ"
+                        (ionInput)="tarjeta.nombre = $event.detail.value || ''"
+                    ></ion-input>
+                </ion-item>
+                <div class="tarjeta-fila">
+                    <div class="tarjeta-campo">
+                        <p class="input-label">Vencimiento</p>
+                        <ion-item>
+                            <ion-input
+                                type="tel"
+                                placeholder="MM/AA"
+                                maxlength="5"
+                                (ionInput)="tarjeta.vencimiento = $event.detail.value || ''"
+                            ></ion-input>
+                        </ion-item>
+                    </div>
+                    <div class="tarjeta-campo">
+                        <p class="input-label">CVV</p>
+                        <ion-item>
+                            <ion-input
+                                type="tel"
+                                placeholder="123"
+                                maxlength="3"
+                                (ionInput)="tarjeta.cvv = $event.detail.value || ''"
+                            ></ion-input>
+                        </ion-item>
+                    </div>
+                </div>
+                <div class="ticket-acciones">
+                    <button class="btn-primario" (click)="pagarConTarjeta()" [disabled]="pagando()">
+                        @if (pagando()) { <ion-spinner name="crescent"></ion-spinner> } @else {
+                        <i class="fa-solid fa-circle-check"></i> Confirmar pago }
+                    </button>
+                    <button class="btn-secundario" (click)="formTarjetaVisible.set(false)">Cancelar</button>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+    } } @if (modalPropinaVisible()) {
+    <div class="modal-over" (click)="cerrarModalPropina()">
+        <div class="modal-card modal-logout" (click)="$event.stopPropagation()">
+            <div class="modal-logout-icono">
+                <i class="fa-solid fa-receipt"></i>
+            </div>
+            <span class="modal-logout-titulo">Pedir la cuenta</span>
+            <span class="modal-logout-subtitulo">
+                Escanea uno de los códigos QR de la mesa para elegir la propina y solicitar la cuenta.
+            </span>
+            <div class="modal-logout-acciones">
+                <button class="btn-logout-cancelar" (click)="cerrarModalPropina()">Cancelar</button>
+                <button class="btn-logout-confirmar" (click)="pedirCuenta()">
+                    <i class="fa-solid fa-qrcode"></i> Escanear QR
+                </button>
+            </div>
+        </div>
+    </div>
+    } @if (modalLogoutVisible()) {
+    <div class="modal-over" (click)="cerrarModalLogout()">
+        <div class="modal-card modal-logout" (click)="$event.stopPropagation()">
+            <div class="modal-logout-icono">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+
+            <span class="modal-logout-titulo">¿Cerrar sesión?</span>
+
+            <span class="modal-logout-subtitulo"> Tu sesión actual se cerrará </span>
+
+            <div class="modal-logout-acciones">
+                <button class="btn-logout-cancelar" (click)="cerrarModalLogout()">Cancelar</button>
+
+                <button class="btn-logout-confirmar" (click)="logout()">Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <div class="toast" [class.visible]="toastVisible()">
+        <span>{{ toastMensaje() }}</span>
+    </div>
+
+    <div class="navbar-bottom" [class.hidden]="menuAbierto()">
+        <div class="tab-container tab-qr" (click)="escanearQrPrincipal()">
+            <i class="fa-solid fa-qrcode"></i>
+        </div>
+    </div>
+</div>

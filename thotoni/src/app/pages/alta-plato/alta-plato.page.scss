@@ -1,0 +1,253 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+}
+
+// ── Base ───────────────────────────────────────────
+.alta-plato-container {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 110px;
+}
+
+// ── Sección label ──────────────────────────────────
+.seccion-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(252, 236, 196, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+
+    ion-icon {
+        font-size: 15px;
+    }
+}
+
+// ── Labels ─────────────────────────────────────────
+.input-label {
+    font-size: 13px;
+    color: rgba(252, 236, 196, 0.85);
+    margin: 0 0 6px 4px;
+
+    .requerido {
+        color: #fff;
+        margin-left: 2px;
+    }
+
+    .foto-hint {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        color: rgba(252, 236, 196, 0.45);
+        font-size: 11px;
+        margin-left: 4px;
+    }
+}
+
+// ── Inputs ─────────────────────────────────────────
+ion-item {
+    --background: rgba(255, 255, 255, 0.12);
+    --border-color: rgba(255, 255, 255, 0.3);
+    --border-radius: 14px;
+    --border-width: 1.5px;
+    --border-style: solid;
+    --inner-border-width: 0;
+    --highlight-color-focused: #fcecc4;
+    --color: rgba(255, 255, 255, 0.6);
+    --padding-start: 14px;
+    --padding-end: 14px;
+    --min-height: 56px;
+    border-radius: 14px;
+    margin-bottom: 6px;
+    overflow: hidden;
+
+    ion-input {
+        --color: #fff;
+        --placeholder-color: rgba(255, 255, 255, 0.45);
+        --padding-top: 10px;
+        --padding-bottom: 10px;
+    }
+
+    ion-textarea {
+        --color: #fff;
+        --placeholder-color: rgba(255, 255, 255, 0.45);
+        --padding-top: 10px;
+        --padding-bottom: 10px;
+    }
+
+    ion-icon {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 20px;
+        margin-right: 4px;
+    }
+
+    &.ion-invalid {
+        --border-color: #ff8080;
+    }
+
+    &.ion-valid {
+        --border-color: rgba(100, 220, 100, 0.6);
+    }
+}
+
+.item-textarea {
+    --min-height: 100px;
+    align-items: flex-start;
+}
+
+.error-msg {
+    font-size: 11px;
+    color: #fff;
+    margin: 0 4px 12px;
+    min-height: 14px;
+}
+
+// ── Fotos ──────────────────────────────────────────
+.foto-section {
+    margin: 8px 0 20px;
+}
+
+.grilla-fotos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.foto-item {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.2s, transform 0.15s;
+
+    &:active {
+        transform: scale(0.95);
+    }
+
+    &.tiene-foto {
+        border-style: solid;
+        border-color: rgba(252, 236, 196, 0.5);
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    ion-icon {
+        font-size: 26px;
+        color: rgba(255, 255, 255, 0.3);
+        margin-bottom: 4px;
+    }
+
+    p {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0;
+    }
+}
+
+// ── Modal resultado ────────────────────────────────
+.mensaje-modal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+    ion-icon {
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    &.exito {
+        background: rgba(46, 125, 50, 0.25);
+        color: #a5d6a7;
+        border: 1px solid rgba(100, 220, 100, 0.3);
+        ion-icon {
+            color: #a5d6a7;
+        }
+    }
+
+    &.error {
+        background: rgba(255, 100, 100, 0.15);
+        color: #ff8080;
+        border: 1px solid rgba(255, 100, 100, 0.3);
+        ion-icon {
+            color: #ff8080;
+        }
+    }
+}
+
+// ── Botón guardar ──────────────────────────────────
+.btn-guardar {
+    width: 100%;
+    background: #fff5bc;
+    color: #7c1424;
+    border: none;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    height: 56px;
+    margin-top: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.3s ease, transform 0.15s ease;
+
+    &:active:not([disabled]) {
+        transform: scale(0.98);
+    }
+
+    &[disabled] {
+        opacity: 1;
+        cursor: default;
+    }
+
+    &.cargando {
+        background: #f0d99a;
+    }
+
+    ion-icon {
+        font-size: 20px;
+    }
+
+    .btn-spinner {
+        --color: #7c1424;
+        width: 26px;
+        height: 26px;
+    }
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

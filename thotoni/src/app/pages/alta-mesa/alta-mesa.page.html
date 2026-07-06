@@ -1,0 +1,89 @@
+<ion-content [fullscreen]="true">
+    <div class="register-container">
+        <div class="bg-image"></div>
+
+        <div class="register-header">
+            <ion-button fill="clear" class="btn-back" (click)="volver()">
+                <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <h1 class="register-title">Alta de Mesas</h1>
+            <div style="width: 44px"></div>
+        </div>
+
+        <div class="form-block">
+            <form [formGroup]="form">
+                <p class="input-label">Número</p>
+                <ion-item
+                    [class.ion-invalid]="numero?.invalid && numero?.touched"
+                    [class.ion-valid]="numero?.valid && numero?.touched"
+                >
+                    <ion-icon name="keypad-outline" slot="start"></ion-icon>
+                    <ion-input type="number" inputmode="numeric" formControlName="numero" placeholder="1"></ion-input>
+                </ion-item>
+                <p class="error-msg">{{ errorNumero }}</p>
+
+                <p class="input-label">Capacidad</p>
+                <ion-item
+                    [class.ion-invalid]="capacidad?.invalid && capacidad?.touched"
+                    [class.ion-valid]="capacidad?.valid && capacidad?.touched"
+                >
+                    <ion-icon name="people-outline" slot="start"></ion-icon>
+                    <ion-input
+                        type="number"
+                        inputmode="numeric"
+                        formControlName="capacidad"
+                        placeholder="4"
+                    ></ion-input>
+                </ion-item>
+                <p class="error-msg">{{ errorCapacidad }}</p>
+
+                <p class="input-label">Tipo</p>
+                <ion-item
+                    [class.ion-invalid]="tipo?.invalid && tipo?.touched"
+                    [class.ion-valid]="tipo?.valid && tipo?.touched"
+                >
+                    <ion-icon name="list-outline" slot="start"></ion-icon>
+                    <ion-select
+                        formControlName="tipo"
+                        placeholder="Seleccioná un tipo"
+                        cancelText="Cancelar"
+                        okText="Confirmar"
+                    >
+                        <ion-select-option value="vip">VIP</ion-select-option>
+                        <ion-select-option value="estandar">Estándar</ion-select-option>
+                        <ion-select-option value="movilidad_reducida">Movilidad Reducida</ion-select-option>
+                    </ion-select>
+                </ion-item>
+                <p class="error-msg">{{ errorTipo }}</p>
+
+                <ion-button expand="full" class="btn-selfie" (click)="tomarFoto()">
+                    <ion-icon name="camera-outline" slot="start"></ion-icon>
+                    {{ fotoPreview ? 'Volver a tomar foto' : 'Tomar foto de la mesa' }}
+                </ion-button>
+
+                @if (fotoPreview) {
+                <div class="selfie-preview">
+                    <img [src]="fotoPreview" />
+                </div>
+                }
+
+                <button
+                    type="button"
+                    class="btn-login"
+                    [class.cargando]="cargando"
+                    [class.exito]="exito"
+                    [disabled]="cargando || exito"
+                    (click)="guardar()"
+                >
+                    @if (!cargando && !exito) {
+                    <span>Guardar mesa</span>
+                    } @if (cargando) {
+                    <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                    } @if (exito) {
+                    <ion-icon name="checkmark-outline" class="btn-check"></ion-icon>
+                    }
+                </button>
+            </form>
+        </div>
+    </div>
+</ion-content>

@@ -1,0 +1,65 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-back-button slot="start" defaultHref="/inicio"></ion-back-button>
+        <ion-title>Juegos y Descuentos</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <div class="juegos-container">
+        <div class="bg-image"></div>
+
+        <div class="seccion-titulo">
+            <h2>Juegos</h2>
+            <p>Ganá descuentos jugando. Solo vale el primer intento.</p>
+        </div>
+
+        <ion-card class="game-card">
+            <ion-card-header>
+                <div class="juego-info">
+                    <ion-card-title>Ahorcado</ion-card-title>
+                    <ion-card-subtitle>Adiviná la palabra oculta</ion-card-subtitle>
+                    <span class="descuento-badge">10% de descuento</span>
+                </div>
+            </ion-card-header>
+            <ion-card-content>
+                <button class="btn-jugar" routerLink="/juegos/ahorcado">
+                    <ion-icon name="play-circle-outline"></ion-icon>
+                    Jugar
+                </button>
+            </ion-card-content>
+        </ion-card>
+
+        <ion-card class="game-card">
+            <ion-card-header>
+                <div class="juego-info">
+                    <ion-card-title>Trivia</ion-card-title>
+                    <ion-card-subtitle>Respondé preguntas de cultura general</ion-card-subtitle>
+                    <span class="descuento-badge">15% de descuento</span>
+                </div>
+            </ion-card-header>
+            <ion-card-content>
+                <button class="btn-jugar" routerLink="/juegos/trivia">
+                    <ion-icon name="play-circle-outline"></ion-icon>
+                    Jugar
+                </button>
+            </ion-card-content>
+        </ion-card>
+
+        <ion-card class="game-card">
+            <ion-card-header>
+                <div class="juego-info">
+                    <ion-card-title>Memotest</ion-card-title>
+                    <ion-card-subtitle>Encontrá los pares de cartas</ion-card-subtitle>
+                    <span class="descuento-badge">20% de descuento</span>
+                </div>
+            </ion-card-header>
+            <ion-card-content>
+                <button class="btn-jugar" routerLink="/juegos/memotest">
+                    <ion-icon name="play-circle-outline"></ion-icon>
+                    Jugar
+                </button>
+            </ion-card-content>
+        </ion-card>
+    </div>
+</ion-content>

@@ -1,0 +1,53 @@
+<!-- <ion-header>
+    <ion-toolbar color="primary">
+        <ion-buttons slot="start">
+            <ion-menu-button></ion-menu-button>
+        </ion-buttons>
+        <ion-title>Inicio </ion-title>
+        <ion-icon size="large" name="notifications-outline" slot="end"></ion-icon>
+    </ion-toolbar>
+</ion-header> -->
+<ion-content>
+    <ng-container *ngIf="esClienteOAnonimo">
+        <app-client-main></app-client-main>
+    </ng-container>
+    <!-- ACCIONES SEGÚN PERFIL -->
+
+    <div *ngIf="esDuenio || esSupervisor">
+        <app-duenio-supervisor-main></app-duenio-supervisor-main>
+    </div>
+
+    <!-- METRE -->
+    <div *ngIf="esMetre">
+        <app-metre></app-metre>
+    </div>
+
+    <!-- MOZO -->
+    <div *ngIf="esMozo">
+        <app-mozo></app-mozo>
+    </div>
+
+    <!-- COCINERO -->
+    <div *ngIf="esCocinero"><app-cocinero></app-cocinero></div>
+
+    <!-- CANTINERO -->
+    <div *ngIf="esCantinero">
+        <app-cantinero></app-cantinero>
+    </div>
+
+    <!-- CLIENTE 
+  <div *ngIf="esCliente">
+    <ion-button expand="full">
+      QR De ingreso
+    </ion-button>
+
+    <ion-button expand="full">
+      Ver encuestas
+    </ion-button>
+
+    <ion-button expand="full">
+        Juegos
+    </ion-button>
+    </div>
+-->
+</ion-content>

@@ -1,0 +1,51 @@
+<ion-content [fullscreen]="true">
+    <div class="register-container">
+        <div class="bg-image"></div>
+        <div class="register-header">
+            <ion-button fill="clear" class="btn-back" routerLink="/ingresar">
+                <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+            <h1 class="register-title">Cliente anónimo</h1>
+            <div style="width: 44px"></div>
+        </div>
+
+        <div class="form-block"> 
+            <p class="intro-text">Ingresá tu nombre y una foto. No requiere aprobación del dueño.</p>
+
+            <form [formGroup]="form" (ngSubmit)="onRegister()">
+                <p class="input-label">Nombre</p>
+                <ion-item>
+                    <ion-icon name="person-outline" slot="start"></ion-icon>
+                    <ion-input type="text" placeholder="Tu nombre" formControlName="nombre"></ion-input>
+                </ion-item>
+
+                <ion-button expand="full" class="btn-selfie" type="button" (click)="takeSelfie()">
+                    <ion-icon name="camera-outline" slot="start"></ion-icon>
+                    {{ useImage ? 'Cargar imagen' : 'Tomar selfie' }}
+                </ion-button>
+
+                @if (image) {
+                <div class="selfie-preview">
+                    <ion-img [src]="image"></ion-img>
+                </div>
+                }
+
+                <button
+                    type="submit"
+                    class="btn-login"
+                    [class.cargando]="registerEstado === 'cargando'"
+                    [class.exito]="registerEstado === 'exito'"
+                    [disabled]="registerEstado !== 'idle'"
+                >
+                    @if (registerEstado === 'idle') {
+                    <span>Ingresar al local</span>
+                    } @if (registerEstado === 'cargando') {
+                    <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                    } @if (registerEstado === 'exito') {
+                    <ion-icon name="checkmark-outline" class="btn-check"></ion-icon>
+                    }
+                </button>
+            </form>
+        </div>
+    </div>
+</ion-content>

@@ -1,0 +1,428 @@
+<div class="metre-container">
+    <div class="bg-image"></div>
+    <div class="top-navbar">
+        <div class="top-navbar-spacer"></div>
+        <img src="/assets/icon-only-2.png" alt="Logo" class="top-navbar-logo" />
+        <button class="top-navbar-logout" (click)="abrirModalLogout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+    </div>
+
+    <div class="metre-header">
+        <div class="metre-info">
+            <span class="metre-rol">{{ usuario?.perfil | titlecase }}</span>
+            <span class="metre-nombre">{{ usuario?.nombre }} {{ usuario?.apellido }}</span>
+        </div>
+        <div class="metre-avatar">
+            @if (usuario?.foto_url) {
+            <img [src]="usuario.foto_url" alt="Avatar" />
+            } @else {
+            {{ usuario?.nombre?.charAt(0)?.toUpperCase() }}
+            }
+        </div>
+    </div>
+
+    @if (tabActivo !== 'alta_cliente') {
+
+    <div class="acciones-grid">
+        <button class="accion-btn" (click)="irAltaCliente()">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Registrar Cliente</span>
+        </button>
+        <button class="accion-btn" (click)="cambiarTab('asignar_mesa')">
+            <i class="fa-solid fa-chair"></i>
+            <span>Mesas</span>
+        </button>
+        <!-- <button class="accion-btn" (click)="cambiarTab('consultas')">
+            <i class="fa-solid fa-comments"></i>
+            <span>Consultas</span>
+        </button> -->
+    </div>
+
+    <div class="cards-container">
+        <!-- Label dinámico -->
+        <div class="seccion-label">
+            @if (tabActivo === 'lista_espera') {
+            <i class="fa-solid fa-hourglass-half"></i> Lista de espera } @if (tabActivo === 'asignar_mesa') {
+            <i class="fa-solid fa-chair"></i> Mesas } @if (tabActivo === 'pedidos') {
+            <i class="fa-solid fa-receipt"></i> Pedidos pendientes } @if (tabActivo === 'consultas') {
+            <i class="fa-solid fa-comments"></i> Consultas de clientes } @if (tabActivo === 'pagos') {
+            <i class="fa-solid fa-cash-register"></i> Pagos pendientes }
+        </div>
+
+        @if (cargando()) {
+        <div class="spinner-container">
+            <div class="spinner"></div>
+            <span>Cargando...</span>
+        </div>
+        } @if (!cargando() && tabActivo === 'lista_espera') { @if (clientesEspera().length === 0) {
+        <div class="sin-registros">
+            <i class="fa-regular fa-circle-check"></i>
+            <span>No hay clientes en lista de espera</span>
+        </div>
+        } @for (cliente of clientesEspera(); track cliente.id) {
+        <div class="order-card">
+            <div class="order-header">
+                <div class="mesa-chip">
+                    @if (cliente.foto_url) {
+                    <img [src]="cliente.foto_url" [alt]="cliente.nombre" class="chip-foto" />
+                    } @else {
+                    <span class="chip-inicial">{{ cliente.nombre?.charAt(0)?.toUpperCase() }}</span>
+                    }
+                </div>
+                <div class="order-items">
+                    <div class="item-row">
+                        <span class="item-nombre">
+                            {{ cliente.nombre | titlecase }} {{ cliente.apellido | titlecase }}
+                        </span>
+                    </div>
+                    <div class="item-row">
+                        <!-- <span class="item-nombre item-secundario">
+                            <i class="fa-solid fa-user-tag"></i>
+                            {{ cliente.perfil === "anonimo" ? "Cliente anónimo" : "Cliente registrado" }}
+                        </span> -->
+                    </div>
+                    <div class="item-row">
+                        <span class="item-nombre item-secundario">
+                            <i class="fa-regular fa-clock"></i>
+                            En espera desde {{ cliente.created_at | date : "HH:mm" : "GMT-3" }} hs
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="order-footer acciones-footer">
+                <button
+                    class="btn-accion btn-asignar"
+                    [disabled]="procesando() === cliente.id"
+                    (click)="abrirModalAsignacion(cliente)"
+                >
+                    @if (procesando() === cliente.id) {
+                    <span class="spinner-sm"></span>
+                    } @else {
+                    <i class="fa-solid fa-chair"></i>
+                    } Asignar mesa
+                </button>
+                <!-- <button
+                    class="btn-accion btn-rechazar-espera"
+                    [disabled]="procesando() === cliente.id"
+                    (click)="quitarDeEspera(cliente)"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                    Quitar
+                </button> -->
+            </div>
+        </div>
+        } } @if (!cargando() && tabActivo === 'asignar_mesa') {
+
+        <!-- <div class="filtros-row">
+            <button class="filtro-chip" [class.activo]="filtroMesas === 'todas'" (click)="filtroMesas = 'todas'">
+                Todas
+            </button>
+            <button class="filtro-chip" [class.activo]="filtroMesas === 'vacia'" (click)="filtroMesas = 'vacia'">
+                Libres
+            </button>
+            <button class="filtro-chip" [class.activo]="filtroMesas === 'ocupada'" (click)="filtroMesas = 'ocupada'">
+                Ocupadas
+            </button>
+        </div> -->
+
+        @if (mesasFiltradas().length === 0) {
+        <div class="sin-registros">
+            <i class="fa-solid fa-chair"></i>
+            <span>No hay mesas disponibles</span>
+        </div>
+        }
+
+        <div class="mesas-grid">
+            @for (mesa of mesasFiltradas(); track mesa.id) {
+            <div class="mesa-card" [class.ocupada]="mesa.disponibilidad === 'ocupada'" (click)="seleccionarMesa(mesa)">
+                <div class="mesa-numero">{{ mesa.numero }}</div>
+                <div class="mesa-tipo">
+                    @if (mesa.tipo === 'vip') {
+                    <i class="fa-solid fa-star"></i>
+                    } @else if (mesa.tipo === 'movilidad_reducida') {
+                    <i class="fa-solid fa-wheelchair"></i>
+                    }
+                    <span>{{ mesa.tipo | titlecase }}</span>
+                </div>
+                <div class="mesa-capacidad">
+                    <i class="fa-solid fa-users"></i>
+                    <span>{{ mesa.capacidad }} lugares</span>
+                </div>
+                <div
+                    class="mesa-estado"
+                    [class.libre]="mesa.disponibilidad === 'libre'"
+                    [class.ocupada]="mesa.disponibilidad === 'ocupada'"
+                >
+                    {{ mesa.disponibilidad === "vacia" ? "Disponible" : "Ocupada" }}
+                </div>
+                @if (mesa.disponibilidad === 'ocupada') {
+                <button class="btn-liberar" (click)="$event.stopPropagation(); abrirModalLiberar(mesa)">
+                    <i class="fa-solid fa-door-open"></i> Liberar
+                </button>
+                }
+            </div>
+            }
+        </div>
+        @if (modalLiberarVisible()) {
+        <div class="modal-over" (click)="cerrarModalLiberar()">
+            <div class="modal-card modal-logout" (click)="$event.stopPropagation()">
+                <div class="modal-logout-icono">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <span class="modal-logout-titulo">Liberar mesa {{ mesaALiberar()?.numero }}</span>
+                <span class="modal-logout-subtitulo">Hay clientes asignados a esta mesa. ¿Estás seguro?</span>
+                <div class="modal-logout-acciones">
+                    <button class="btn-logout-cancelar" (click)="cerrarModalLiberar()">Cancelar</button>
+                    <button class="btn-logout-confirmar" [disabled]="procesandoModal()" (click)="confirmarLiberar()">
+                        @if (procesandoModal()) {
+                        <span class="spinner-sm"></span>
+                        } @else { Liberar }
+                    </button>
+                </div>
+            </div>
+        </div>
+        } } @if (!cargando() && tabActivo === 'pedidos') { @if (pedidosPendientes().length === 0) {
+        <div class="sin-registros">
+            <i class="fa-regular fa-circle-check"></i>
+            <span>No hay pedidos pendientes</span>
+        </div>
+        } @for (pedido of pedidosPendientes(); track pedido.id) {
+        <div class="order-card" [class.pedido-listo]="pedido.estado === 'listo'">
+            <div class="order-header">
+                <div class="mesa-chip mesa-chip-numero">
+                    <span>{{ pedido.numero_mesa }}</span>
+                </div>
+                <div class="order-items">
+                    <div class="item-row">
+                        <span class="item-nombre">Mesa {{ pedido.numero_mesa }}</span>
+                        <span class="badge-estado" [class]="'badge-' + pedido.estado">
+                            {{ pedido.estado | titlecase }}
+                        </span>
+                    </div>
+                    <div class="item-row">
+                        <span class="item-nombre item-secundario">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ pedido.created_at | date : "dd/MM HH:mm" }} hs
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="items-pedido">
+                @for (item of pedido.items; track item.nombre) {
+                <div class="item-detalle">
+                    <span class="item-cantidad">{{ item.cantidad }}x</span>
+                    <span class="item-nombre-pedido">{{ item.nombre }}</span>
+                    <span class="item-sector">
+                        <i
+                            class="fa-solid"
+                            [class]="item.sector === 'cocina' ? 'fa-fire-burner' : 'fa-martini-glass'"
+                        ></i>
+                    </span>
+                </div>
+                }
+            </div>
+
+            <div class="order-footer acciones-footer">
+                @if (pedido.estado === 'pendiente_confirmacion') {
+                <button class="btn-accion btn-confirmar" (click)="confirmarPedido(pedido)">
+                    <i class="fa-solid fa-check"></i> Confirmar pedido
+                </button>
+                <button class="btn-accion btn-rechazar-pedido" (click)="rechazarPedido(pedido)">
+                    <i class="fa-solid fa-rotate-left"></i> Rechazar
+                </button>
+                } @if (pedido.estado === 'listo') {
+                <button class="btn-accion btn-entregar" (click)="marcarEntregado(pedido)">
+                    <i class="fa-solid fa-hand-holding"></i> Marcar como entregado
+                </button>
+                } @if (pedido.estado === 'en_preparacion') {
+                <div class="estado-preparacion">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span>En preparación...</span>
+                </div>
+                }
+            </div>
+        </div>
+        } } @if (!cargando() && tabActivo === 'consultas') { @if (mensajes().length === 0) {
+        <div class="sin-registros">
+            <i class="fa-regular fa-comment"></i>
+            <span>No hay mensajes nuevos</span>
+        </div>
+        } @for (mensaje of mensajes(); track mensaje.id) {
+        <div class="order-card" [class.mensaje-nuevo]="!mensaje.leido" (click)="abrirChat(mensaje)">
+            <div class="order-header">
+                <div class="mesa-chip mesa-chip-numero">
+                    <span>{{ mensaje.numero_mesa }}</span>
+                </div>
+                <div class="order-items">
+                    <div class="item-row">
+                        <span class="item-nombre">Mesa {{ mensaje.numero_mesa }}</span>
+                        @if (!mensaje.leido) {
+                        <span class="badge-nuevo">Nueva</span>
+                        }
+                    </div>
+                    <div class="item-row">
+                        <span class="item-nombre item-secundario">{{ mensaje.mensaje }}</span>
+                    </div>
+                    <div class="item-row">
+                        <span class="item-nombre item-secundario">
+                            <i class="fa-regular fa-clock"></i>
+                            {{ mensaje.created_at | date : "HH:mm" }} hs
+                        </span>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right chevron-icon"></i>
+            </div>
+        </div>
+        } } @if (!cargando() && tabActivo === 'pagos') { @if (pagosPendientes().length === 0) {
+        <div class="sin-registros">
+            <i class="fa-regular fa-circle-check"></i>
+            <span>No hay pagos pendientes</span>
+        </div>
+        } @else { @for (pago of pagosPendientes(); track pago.id) {
+        <div class="order-card">
+            <div class="order-header">
+                <div class="cliente-info">
+                    @if (pago.cliente_foto) {
+                    <img class="cliente-avatar" [src]="pago.cliente_foto" [alt]="pago.cliente_nombre" />
+                    } @else {
+                    <div class="cliente-avatar-placeholder">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    }
+                    <div class="cliente-datos">
+                        <span class="cliente-nombre">{{ pago.cliente_nombre | titlecase }}</span>
+                        <span class="cliente-mesa">Mesa {{ pago.numero_mesa }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="resumen-pago">
+                <div class="pago-linea total">
+                    <span>TOTAL</span>
+                    <span>${{ calcularTotal(pago.total, pago.descuento, pago.propina) | number : "1.2-2" }}</span>
+                </div>
+            </div>
+
+            <div class="order-footer acciones-footer">
+                <button
+                    class="btn-accion btn-confirmar-pago"
+                    [disabled]="procesando() === pago.id"
+                    (click)="confirmarPago(pago)"
+                >
+                    @if (procesando() === pago.id) {
+                    <span class="spinner-sm"></span>
+                    } @else {
+                    <i class="fa-solid fa-check"></i>
+                    } Confirmar Pago
+                </button>
+            </div>
+        </div>
+        } } }
+    </div>
+
+    } @if (tabActivo === 'alta_cliente') {
+    <app-register [modoEmbebido]="true"></app-register>
+    } @if (modalAsignacionVisible()) {
+    <div class="modal-overlay" (click)="cerrarModal()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <span class="modal-titulo">Asignar mesa</span>
+                <button class="modal-cerrar" (click)="cerrarModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-cliente-info">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span
+                        >{{ clienteSeleccionado()?.nombre | titlecase }}
+                        {{ clienteSeleccionado()?.apellido | titlecase }}</span
+                    >
+                </div>
+                <p class="modal-instruccion">Seleccioná una mesa disponible:</p>
+                <div class="mesas-modal-grid">
+                    @for (mesa of mesasLibres(); track mesa.id) {
+                    <button
+                        class="mesa-modal-btn"
+                        [class.seleccionada]="mesaElegida()?.id === mesa.id"
+                        (click)="mesaElegida.set(mesa)"
+                    >
+                        <span class="num">{{ mesa.numero }}</span>
+                        <span class="tipo">{{ mesa.tipo | titlecase }}</span>
+                        <span class="cap"><i class="fa-solid fa-users"></i> {{ mesa.capacidad }}</span>
+                    </button>
+                    } @if (mesasLibres().length === 0) {
+                    <p class="sin-mesas">No hay mesas disponibles en este momento.</p>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button
+                    class="btn-accion btn-confirmar"
+                    [disabled]="!mesaElegida() || procesandoModal()"
+                    (click)="confirmarAsignacion()"
+                >
+                    @if (procesandoModal()) {
+                    <span class="spinner-sm"></span>
+                    } @else {
+                    <i class="fa-solid fa-chair"></i>
+                    } Confirmar asignación
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <div class="navbar-bottom">
+        <div class="tab-container" (click)="cambiarTab('lista_espera')">
+            <i class="fa-solid fa-hourglass-half" [class.activo]="tabActivo === 'lista_espera'"></i>
+            <span>Espera</span>
+        </div>
+        <div class="tab-container nuevo-tab" (click)="cambiarTab('alta_cliente')">
+            <i class="fa-solid fa-plus" [class.plus-activo]="tabActivo === 'alta_cliente'"></i>
+            <span>Nuevo Cliente</span>
+        </div>
+        <div class="tab-container" (click)="cambiarTab('asignar_mesa')">
+            <i class="fa-solid fa-chair" [class.activo]="tabActivo === 'asignar_mesa'"></i>
+            <span>Mesas</span>
+        </div>
+
+        <!-- <div class="tab-container" (click)="cambiarTab('pedidos')">
+            <i class="fa-solid fa-receipt" [class.activo]="tabActivo === 'pedidos'"></i>
+            <span>Pedidos</span>
+        </div> -->
+        <!--  <div class="tab-container" (click)="cambiarTab('pagos')">
+            <i class="fa-solid fa-cash-register" [class.activo]="tabActivo === 'pagos'"></i>
+            <span>Pagos</span>
+        </div> -->
+    </div>
+    @if (modalLogoutVisible()) {
+    <div class="modal-over" (click)="cerrarModalLogout()">
+        <div class="modal-card modal-logout" (click)="$event.stopPropagation()">
+            <div class="modal-logout-icono">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <span class="modal-logout-titulo">¿Cerrar sesión?</span>
+            <span class="modal-logout-subtitulo">Tu sesión actual se cerrará</span>
+            <div class="modal-logout-acciones">
+                <button class="btn-logout-cancelar" (click)="cerrarModalLogout()">Cancelar</button>
+                <button class="btn-logout-confirmar" (click)="logout()">Cerrar sesión</button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <div class="toast" [class.visible]="toastVisible()">
+        <span>{{ toastMensaje() }}</span>
+    </div>
+
+    <!-- @if (totalNotificaciones() > 0) {
+    <div class="badge-flotante">
+        <i class="fa-solid fa-bell"></i>
+        <span>{{ totalNotificaciones() }}</span>
+    </div>
+    } -->
+</div>

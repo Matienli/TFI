@@ -1,0 +1,68 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-back-button slot="start" defaultHref="/juegos"></ion-back-button>
+        <ion-title>Trivia</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+    <div class="trivia-container">
+        <div class="bg-image"></div>
+
+        @if (!juegoFinalizado()) {
+
+        <ion-card>
+            <ion-card-header>
+                <ion-card-title>Pregunta {{ preguntaActual() + 1 }} / 10</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <div class="progreso-bar">
+                    <div class="progreso-fill" [style.width.%]="(preguntaActual() / 10) * 100"></div>
+                </div>
+
+                <h2>{{ pregunta.pregunta }}</h2>
+
+                <div class="opciones">
+                    @for (opcion of pregunta.opciones; track opcion) {
+                    <ion-button expand="block" fill="outline" (click)="responder(opcion)"> {{ opcion }} </ion-button>
+                    }
+                </div>
+
+                <p class="contador">Correctas: {{ correctas() }} / 10</p>
+            </ion-card-content>
+        </ion-card>
+
+        } @else {
+
+        <ion-card>
+            <ion-card-header>
+                <ion-card-title> @if (gano()) { ¡Ganaste! } @else { No ganaste } </ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <div class="resultado">
+                    @if (gano()) {
+                    <span class="resultado-icono">🎉</span>
+                    <p class="ganador">¡Felicitaciones!</p>
+
+                    @if (perfil?.perfil === 'cliente') {
+                    <span class="descuento-badge">🎁 15% de descuento</span>
+                    <p>El descuento se aplicó automáticamente a tu pedido si era tu primer intento.</p>
+                    } @else {
+                    <p>Los clientes anónimos no acumulan descuentos.</p>
+                    } } @else {
+                    <span class="resultado-icono">😞</span>
+                    <p class="perdedor">¡Casi!</p>
+                    <p>Necesitabas responder correctamente las 10 preguntas para ganar el descuento.</p>
+                    }
+
+                    <ion-button expand="block" (click)="volver()">
+                        <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+                        Volver a juegos
+                    </ion-button>
+                </div>
+            </ion-card-content>
+        </ion-card>
+
+        }
+    </div>
+</ion-content>

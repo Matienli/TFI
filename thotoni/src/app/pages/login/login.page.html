@@ -1,0 +1,89 @@
+<ion-content [fullscreen]="true">
+    <div class="login-container">
+        <div class="bg-image"></div>
+
+        <div class="brand-header">
+            <img src="assets/icon-only-2.png" alt="Thotoni logo" class="brand-logo" />
+        </div>
+
+        <div class="welcome-block">
+            <h2 class="welcome-title">Bienvenido</h2>
+            <p class="welcome-sub">Inicia sesión para continuar</p>
+        </div>
+
+        <div class="form-block">
+            <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+                <p class="input-label">Correo electrónico</p>
+                <ion-item>
+                    <ion-icon name="mail-outline" slot="start"></ion-icon>
+                    <ion-input formControlName="email" type="email" placeholder="ejemplo@mail.com"></ion-input>
+                </ion-item>
+
+                <p class="input-label">Contraseña</p>
+                <ion-item>
+                    <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+                    <ion-input formControlName="password" type="password" placeholder="Ingresa tu contraseña">
+                        <ion-input-password-toggle
+                            show-icon="eye-off"
+                            hide-icon="eye"
+                            color="light"
+                            slot="end"
+                        ></ion-input-password-toggle>
+                    </ion-input>
+                </ion-item>
+
+                <button
+                    type="button"
+                    class="btn-login"
+                    [class.cargando]="loginEstado === 'cargando'"
+                    [class.exito]="loginEstado === 'exito'"
+                    [disabled]="loginEstado !== 'idle'"
+                    (click)="onLogin()"
+                >
+                    @if (loginEstado === 'idle') {
+                    <span>Iniciar sesión</span>
+                    } @if (loginEstado === 'cargando') {
+                    <ion-spinner name="crescent" class="btn-spinner"></ion-spinner>
+                    } @if (loginEstado === 'exito') {
+                    <ion-icon name="checkmark-outline" class="btn-check"></ion-icon>
+                    }
+                </button>
+
+                <p class="register-link">
+                    ¿No tienes cuenta? <span routerLink="/registrarse"><strong>Regístrate</strong></span>
+                </p>
+                <p class="register-link anonimo-link">
+                    ¿Visitás sin cuenta? <span routerLink="/registro-anonimo"><strong>Cliente anónimo</strong></span>
+                </p>
+            </form>
+
+            <!-- @if (isDev) { -->
+            <div class="test-users">
+                <ion-button expand="full" class="btn-ingreso-rapido" (click)="toggleTestUsers()">
+                    <i class="fa-solid fa-angles-down"></i> Ingreso Rápido
+                </ion-button>
+            </div>
+
+            <div class="test-panel" [class.visible]="testVisible">
+                <div class="test-panel-handle" (click)="toggleTestUsers()"></div>
+                <p class="test-panel-titulo">Seleccioná un usuario</p>
+
+                <div class="test-panel-lista">
+                    @for (user of testUsers; track user.key) {
+                    <ion-item class="test-user-row" lines="none" (click)="quickSelect(user); toggleTestUsers()">
+                        <ion-avatar slot="start">
+                            <img [src]="user.avatar" />
+                        </ion-avatar>
+                        <ion-label>{{ user.nombre }}</ion-label>
+                    </ion-item>
+                    }
+                </div>
+            </div>
+
+            @if (testVisible) {
+            <div class="test-overlay" (click)="toggleTestUsers()"></div>
+            }
+            <!-- } -->
+        </div>
+    </div>
+</ion-content>

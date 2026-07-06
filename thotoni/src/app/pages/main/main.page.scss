@@ -1,0 +1,20 @@
+ion-icon {
+    padding: 1rem;
+}
+
+ion-content {
+    --padding-top: 0;
+    --padding-bottom: 0;
+    --padding-start: 0;
+    --padding-end: 0;
+}
+
+app-client-main,
+app-duenio-supervisor-main,
+app-mozo,
+app-cocinero,
+app-cantinero {
+    display: block;
+    height: 100%;
+    width: 100%;
+}
